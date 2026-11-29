@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ service.title }} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="card p-4 mb-4 d-flex flex-row gap-4">
+  <div class="avatar">{{ service.provider.username|slice:":2"|upper }}</div>
+  <div><h1 class="h2">{{ service.title }}</h1>
+    <p class="text-muted mb-1">{{ service.provider.get_full_name|default:service.provider.username }} · {{ service.category }} · <span class="badge text-bg-primary">Verified</span>{% with r=service.provider.provider_reliability %}{% if r is not None %} · <span class="badge text-bg-light border">{{ r }}% jobs completed</span>{% endif %}{% endwith %}</p>
+    <p class="mb-0">{% if service.rating %}★ {{ service.rating|floatformat:1 }} ({{ service.reviews }} reviews){% else %}No reviews yet{% endif %}</p></div>
+</div>
+{% if service.photo %}<img class="img-fluid rounded mb-4" src="{{ service.photo.url }}" alt="{{ service.title }}" style="max-height:320px">{% endif %}
+<div class="card p-4 mb-4"><h2 class="h4">About</h2><p class="mb-0">{{ service.description }}</p></div>
+<h2 class="h4">Packages</h2>
+<div class="row g-3 mb-4">{% for p in packages %}
+  <div class="col-md-4"><div class="card p-3 h-100"><h3 class="h5">{{ p.name }}</h3><p class="h3">₱{{ p.price|floatformat:0 }}</p>
+    <p class="text-muted small">{{ p.description }} · {{ p.duration_minutes }} min</p>
+    <a class="btn {% if forloop.last %}btn-accent{% else %}btn-outline-primary{% endif %} mt-auto" href="{% url 'bookings:create' p.pk %}">Book this package</a></div></div>
+{% endfor %}</div>
+<div class="card p-4"><h2 class="h4">Reviews</h2>
+{% for r in reviews %}<div class="border-top py-3"><strong>{{ r.booking.client.first_name|default:"Client" }}</strong> · ★ {{ r.rating }}<p class="mb-0">{{ r.comment }}</p></div>
+{% empty %}<p class="text-muted mb-0">No reviews yet.</p>{% endfor %}</div>
+{% endblock %}

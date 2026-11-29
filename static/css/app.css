@@ -1,0 +1,41 @@
+/* Brand tokens, from the style guide. Flat design: no shadows or gradients. */
+:root {
+  --bs-primary: #1E40AF; --bs-primary-rgb: 30, 64, 175;
+  --bs-secondary: #3B82F6;
+  --bs-body-bg: #EFF6FF; --bs-body-color: #1E3A8A;
+  --bs-body-font-family: "Open Sans", system-ui, sans-serif;
+  --bs-border-color: #BFDBFE; --bs-link-color: #1E40AF;
+  --cm-accent: #EA580C; --cm-muted: #E9EEF6; --cm-muted-fg: #475569; --cm-input-border: #64748B;
+}
+h1, h2, h3, h4, h5, .navbar-brand, .btn { font-family: "Poppins", sans-serif; }
+h1, h2, h3, h4, h5 { font-weight: 600; color: #1E3A8A; }
+.text-muted, .text-body-secondary { color: var(--cm-muted-fg) !important; }
+.navbar, .card { background: #fff; border: 1px solid var(--bs-border-color); box-shadow: none; border-radius: 12px; }
+.navbar { border-radius: 0; border-width: 0 0 1px; }
+.btn { min-height: 44px; border-radius: 8px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; }
+.btn-primary { --bs-btn-bg: #1E40AF; --bs-btn-border-color: #1E40AF; --bs-btn-hover-bg: #1a3799; --bs-btn-hover-border-color: #1a3799; }
+.btn-outline-primary { --bs-btn-color: #1E40AF; --bs-btn-border-color: #1E40AF; --bs-btn-hover-bg: #1E40AF; border-width: 2px; }
+/* One orange call to action per screen, with black text for contrast. */
+.btn-accent { background: var(--cm-accent); border-color: var(--cm-accent); color: #000; }
+.btn-accent:hover { background: #c2410c; border-color: #c2410c; color: #000; }
+.form-control, .form-select { min-height: 44px; border: 1.5px solid var(--cm-input-border); border-radius: 8px; }
+:focus-visible { outline: 3px solid #3B82F6; outline-offset: 2px; }
+.badge-status { white-space: nowrap; border-radius: 999px; padding: .25rem .75rem; font-weight: 600; font-size: .8rem; }
+.status-pending { background: #FEF3C7; color: #92400E; }
+.status-confirmed { background: #DBEAFE; color: #1E40AF; }
+.status-in_progress { background: #EDE9FE; color: #5B21B6; }
+.status-completed { background: #DCFCE7; color: #166534; }
+.status-disputed { background: #FFEDD5; color: #9A3412; }
+.status-declined, .status-cancelled, .status-expired { background: #FEE2E2; color: #991B1B; }
+.avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--cm-muted); display: grid; place-items: center; font: 600 1.1rem Poppins; }
+.cat-tile { text-align: center; padding: 1.5rem 1rem; text-decoration: none; color: inherit; transition: border-color .15s; }
+.cat-tile:hover { border-color: #1E40AF; }
+.htmx-request .results { opacity: .5; transition: opacity .15s; }
+/* Page-to-page fade using the browser's View Transitions. */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { *, ::view-transition-group(*) { animation: none !important; transition: none !important; } }
+
+/* Nav links stay on one line each and wrap as a group, so the bar never gets wider than a phone screen. */
+.navbar a.fw-semibold { white-space: nowrap; }
+@media (min-width: 768px) { .w-md-auto { width: auto !important; } }
+.card .btn { white-space: nowrap; }

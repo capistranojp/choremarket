@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load crispy_forms_tags %}
+{% block content %}
+<div class="row g-4"><div class="col-md-8 card p-4"><h1 class="h3 mb-3">Request a booking</h1>
+<form method="post">{% csrf_token %}{{ form|crispy }}
+  <p class="text-muted small"><strong>Demo payment:</strong> no real money moves. Your address stays hidden until the provider accepts.</p>
+  <button class="btn btn-accent">Send request</button></form></div>
+<div class="col-md-4"><div class="card p-3"><h2 class="h5">{{ package.service.title }}</h2><p class="mb-1">{{ package.name }} · {{ package.duration_minutes }} min</p><p class="h4 mb-0">₱{{ package.price|floatformat:0 }}</p></div></div></div>
+{% endblock %}

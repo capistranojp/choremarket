@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Extra Hand</string>
+    <string name="title_activity_main">Extra Hand</string>
+    <string name="package_name">com.extrahand.app</string>
+    <string name="custom_url_scheme">com.extrahand.app</string>
+</resources>

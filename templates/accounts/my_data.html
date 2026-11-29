@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Your data · {{ SITE_NAME }}{% endblock %}
+{% block content %}<div class="col-md-7 mx-auto d-grid gap-3">
+<div class="card p-4"><h1 class="h3">Your data</h1>
+<p>Download a copy of what {{ SITE_NAME }} holds about you: your details, jobs, messages, wallet history and more, as a file you can open in any text editor.</p>
+<div><a class="btn btn-primary" href="{% url 'export_data' %}" hx-boost="false">Download my data</a></div></div>
+<div class="card p-4"><h2 class="h4">Delete my account</h2>
+<p>This removes your name, email, phone number, bio, map pin, alerts and open job posts, and you can't log in again. Jobs, payments, chat and disputes involve other people, so they are kept, shown as “Deleted user”. This cannot be undone.</p>
+{% if reasons %}<div class="alert alert-warning"><strong>You can't delete your account yet:</strong><ul class="mb-0">{% for r in reasons %}<li>{{ r }}</li>{% endfor %}</ul></div>
+{% else %}<form method="post" action="{% url 'delete_account' %}" onsubmit="return confirm('Delete your account for good?')">{% csrf_token %}
+<label class="form-label" for="pw">Enter your password to confirm</label>
+<input class="form-control mb-3" style="max-width:20rem" id="pw" type="password" name="password" autocomplete="current-password" required>
+<button class="btn btn-outline-danger">Delete my account</button></form>{% endif %}</div></div>{% endblock %}

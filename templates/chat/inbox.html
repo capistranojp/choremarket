@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Messages · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<h1 class="mb-4">Messages</h1>
+<div class="d-grid gap-3">{% for b, last in threads %}
+  <a class="card p-3 text-decoration-none" href="{% url 'chat:thread' b.pk %}">
+    <strong>{% if user == b.client %}{{ b.provider.get_full_name|default:b.provider.username }}{% else %}{{ b.client.get_full_name|default:b.client.username }}{% endif %} · {{ b.title }}</strong>
+    {% if b.unread %}<span class="badge text-bg-danger align-self-start">{{ b.unread }} new</span>{% endif %}
+    <span class="{% if b.unread %}fw-semibold{% else %}text-muted{% endif %}">{% if last %}{{ last.body|truncatechars:80 }}{% else %}No messages yet{% endif %}</span></a>
+{% empty %}<p class="text-muted">Chats open once a provider accepts a booking.</p>{% endfor %}</div>
+{% include "_pager.html" %}
+{% endblock %}

@@ -1,0 +1,5 @@
+{% for m in messages_list %}
+<div class="d-flex mb-2 {% if m.sender == request.user %}justify-content-end{% endif %}">
+  <div class="px-3 py-2 rounded-3 {% if m.sender == request.user %}bg-primary text-white{% else %}border bg-white{% endif %}" style="max-width:75%">
+    {{ m.body|linebreaksbr }}<div class="small {% if m.sender == request.user %}text-white-50{% else %}text-muted{% endif %}">{{ m.created|date:"g:i A" }}</div></div></div>
+{% empty %}<p class="text-muted">No messages yet. Say hello.</p>{% endfor %}

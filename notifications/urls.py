@@ -1,0 +1,6 @@
+from django.urls import path
+
+from . import views
+
+app_name = "notifications"
+urlpatterns = [path("", views.inbox, name="inbox"), path("device/", views.register_device, name="device")]

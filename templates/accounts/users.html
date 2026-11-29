@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Users · {{ SITE_NAME }}{% endblock %}
+{% block content %}<a class="small" href="{% url 'admin_dashboard' %}">← Admin dashboard</a>
+<h1 class="h3 my-2">Users</h1>
+<form class="d-flex gap-2 mb-3" method="get" hx-boost="false"><input class="form-control" name="q" value="{{ q }}" placeholder="Search name, username, email or phone"><button class="btn btn-primary">Search</button></form>
+<div class="card p-3"><div class="table-responsive"><table class="table mb-0 align-middle"><thead><tr><th>Person</th><th>Role</th><th>Checks</th><th>Status</th><th></th></tr></thead><tbody>
+{% for u in people %}<tr><td><strong>{{ u.username }}</strong>{% if u.get_full_name %}<br><small class="text-muted">{{ u.get_full_name }}</small>{% endif %}{% if u.blocked_week %}<br><small class="text-warning">{{ u.blocked_week }} blocked request{{ u.blocked_week|pluralize }} this week</small>{% endif %}</td>
+<td>{% if u.is_staff %}Staff{% else %}{{ u.get_role_display }}{% endif %}</td>
+<td class="small">Phone {% if u.phone_verified %}✓{% else %}✗{% endif %} · Email {% if u.email_verified %}✓{% else %}✗{% endif %}</td>
+<td>{% if u.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Suspended or closed</span>{% endif %}</td>
+<td>{% if u.is_staff or u.pk == user.pk %}{% elif u.is_active %}<form method="post" action="{% url 'user_status' u.pk 'suspend' %}" class="d-flex gap-2">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input name="reason" class="form-control form-control-sm" maxlength="200" placeholder="Reason" required><button class="btn btn-sm btn-outline-danger">Suspend</button></form>
+{% else %}<form method="post" action="{% url 'user_status' u.pk 'reinstate' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-sm btn-outline-primary">Reinstate</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="5" class="text-muted">No one found.</td></tr>{% endfor %}</tbody></table></div></div>
+{% include "_pager.html" with page=people %}
+{% endblock %}

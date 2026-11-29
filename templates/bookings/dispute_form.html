@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% load crispy_forms_tags %}
+{% block title %}Report a problem · {{ SITE_NAME }}{% endblock %}
+{% block content %}<div class="col-md-7 mx-auto card p-4"><h1 class="h3">Report a problem</h1>
+<p class="text-muted">{{ booking.title }} · {{ booking.start|date:"D, j M · g:i A" }}. Opening a dispute freezes the payment until our team decides. You can keep using the chat to add details.</p>
+<form method="post">{% csrf_token %}{{ form|crispy }}<button class="btn btn-primary">Open dispute</button></form></div>{% endblock %}

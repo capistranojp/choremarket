@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load crispy_forms_tags %}
+{% block title %}Job photos · {{ SITE_NAME }}{% endblock %}
+{% block content %}<a class="small" href="{% url 'bookings:mine' %}">← My bookings</a>
+<h1 class="h3 my-2">Photos: {{ booking.title }}</h1>
+<p class="text-muted">Take a “before” photo when you start and an “after” photo when you finish. Only the client, the provider and our team can see them. They help us decide if there is ever a dispute.</p>
+<div class="row g-3 mb-4">{% for p in photos %}<div class="col-6 col-md-3"><a href="{% url 'bookings:photo_file' p.pk %}" target="_blank" rel="noopener"><img class="img-fluid rounded border" src="{% url 'bookings:photo_file' p.pk %}" alt="{{ p.get_kind_display }} photo from {{ p.uploaded_by.username }}"></a><small class="text-muted">{{ p.get_kind_display }} · {{ p.uploaded_by.username }}</small></div>
+{% empty %}<p class="text-muted">No photos yet.</p>{% endfor %}</div>
+{% if can_add %}<div class="card p-4 col-md-6"><h2 class="h5">Add a photo</h2>
+<form method="post" enctype="multipart/form-data" hx-boost="false">{% csrf_token %}{{ form|crispy }}<button class="btn btn-primary">Upload</button></form></div>{% endif %}
+{% endblock %}

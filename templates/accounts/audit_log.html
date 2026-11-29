@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Audit log · {{ SITE_NAME }}{% endblock %}
+{% block content %}<a class="small" href="{% url 'admin_dashboard' %}">← Admin dashboard</a>
+<h1 class="h3 my-2">Audit log</h1><p class="text-muted">Everything staff did with money, approvals and two-factor. Newest first. Entries can't be edited here.</p>
+<div class="card p-3"><div class="table-responsive"><table class="table mb-0 align-middle"><thead><tr><th>When</th><th>Who</th><th>What</th><th>About</th><th>Details</th></tr></thead><tbody>
+{% for e in entries %}<tr><td class="text-nowrap">{{ e.created|date:"j M Y, g:i A" }}</td><td>{{ e.actor_name }}</td><td><code>{{ e.action }}</code></td><td>{{ e.target }}</td><td class="small text-muted">{{ e.detail }}</td></tr>
+{% empty %}<tr><td colspan="5" class="text-muted">Nothing yet.</td></tr>{% endfor %}</tbody></table></div></div>
+{% include "_pager.html" with page=entries %}
+{% endblock %}

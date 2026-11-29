@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Browse services · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<h1 class="mb-4">Browse services</h1>
+<div class="row g-4">
+  <form class="col-md-4 card p-3 align-self-start" hx-get="{% url 'search' %}" hx-target="#results" hx-trigger="change, keyup delay:300ms from:input[name=q]" hx-push-url="true">
+    <h2 class="h5">Filters</h2>
+    <label class="form-label fw-semibold mt-2" for="q">Search</label>
+    <input class="form-control" id="q" name="q" value="{{ g.q }}">
+    <label class="form-label fw-semibold mt-3" for="category">Category</label>
+    <select class="form-select" id="category" name="category"><option value="">All</option>
+      {% for c in categories %}<option value="{{ c.slug }}" {% if g.category == c.slug %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>
+    <label class="form-label fw-semibold mt-3" for="max_price">Max price (₱)</label>
+    <input class="form-control" id="max_price" name="max_price" type="number" min="0" value="{{ g.max_price }}">
+    <label class="form-label fw-semibold mt-3" for="min_rating">Minimum rating</label>
+    <select class="form-select" id="min_rating" name="min_rating">
+      <option value="">Any</option>{% for r in "345" %}<option value="{{ r }}" {% if g.min_rating == r %}selected{% endif %}>{{ r }}+</option>{% endfor %}</select>
+    <label class="form-label fw-semibold mt-3">Distance</label>
+    <input type="hidden" name="lat" id="lat" value="{{ g.lat }}"><input type="hidden" name="lng" id="lng" value="{{ g.lng }}">
+    <button type="button" class="btn btn-outline-primary w-100" id="locate">{% if located %}Location set. Update it{% else %}Use my location{% endif %}</button>
+    <p class="small text-muted mt-1 mb-2" id="locate-note">Your location is only used for this search. It is not saved.</p>
+    <select class="form-select" id="radius" name="radius" aria-label="Within">
+      <option value="">Any distance</option>{% for r in radii %}<option value="{{ r }}" {% if g.radius == r %}selected{% endif %}>Within {{ r }} km</option>{% endfor %}</select>
+    <label class="form-label fw-semibold mt-3" for="sort">Sort by</label>
+    <select class="form-select" id="sort" name="sort"><option value="">Newest</option>
+      <option value="rating" {% if g.sort == "rating" %}selected{% endif %}>Top rated</option>
+      <option value="distance" {% if g.sort == "distance" %}selected{% endif %}>Nearest</option>
+      <option value="price" {% if g.sort == "price" %}selected{% endif %}>Lowest price</option></select>
+  </form>
+  <div class="col-md-8" id="results">{% include "catalog/_results.html" %}</div>
+</div>
+<script>
+document.getElementById("locate").addEventListener("click", function () {
+  var note = document.getElementById("locate-note"), form = this.form;
+  if (!navigator.geolocation) { note.textContent = "Your browser cannot share a location."; return; }
+  navigator.geolocation.getCurrentPosition(function (p) {
+    document.getElementById("lat").value = p.coords.latitude.toFixed(4);
+    document.getElementById("lng").value = p.coords.longitude.toFixed(4);
+    document.getElementById("locate").textContent = "Location set. Update it";
+    htmx.trigger(form, "change");
+  }, function () { note.textContent = "We could not get your location. Check your browser permission."; });
+});
+</script>
+{% endblock %}

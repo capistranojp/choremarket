@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Dispute · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<a class="small" href="{% url 'admin_dashboard' %}">← Admin dashboard</a>
+<h1 class="h3 my-2">Dispute: {{ b.title }}</h1>
+<div class="row g-4"><div class="col-md-5"><div class="card p-4">
+  <p class="mb-1"><strong>Client:</strong> {{ b.client.get_full_name|default:b.client.username }}</p>
+  <p class="mb-1"><strong>Provider:</strong> {{ b.provider.get_full_name|default:b.provider.username }}</p>
+  <p class="mb-1"><strong>When:</strong> {{ b.start|date:"D, j M Y · g:i A" }}</p>
+  <p class="mb-1"><strong>Held amount:</strong> ₱{{ b.price|floatformat:2 }}</p>
+  <p class="mb-1"><strong>Opened by:</strong> {{ d.opened_by.username }}</p>
+  <p class="mb-3"><strong>Reason:</strong><br>{{ d.reason|linebreaksbr }}</p>
+  <p class="mb-3"><strong>Other person's side:</strong><br>{% if d.response %}{{ d.response|linebreaksbr }}{% else %}<span class="text-muted">Nothing added yet.</span>{% endif %}</p>
+  {% if d.outcome %}<p class="fw-semibold mb-0">Resolved: {{ d.get_outcome_display }}{% if d.provider_share %} (provider awarded ₱{{ d.provider_share }}){% endif %}</p>
+  {% else %}<div class="d-flex gap-2 flex-wrap">
+    <form method="post" action="{% url 'bookings:dispute_resolve' d.pk 'refund' %}">{% csrf_token %}<button class="btn btn-outline-primary">Refund the client</button></form>
+    <form method="post" action="{% url 'bookings:dispute_resolve' d.pk 'pay' %}">{% csrf_token %}<button class="btn btn-primary">Pay the provider</button></form></div>
+    <form method="post" action="{% url 'bookings:dispute_resolve' d.pk 'split' %}" class="mt-3 border-top pt-3">{% csrf_token %}<label class="form-label small fw-semibold" for="share">Or split it: the provider gets (₱)</label>
+      <div class="input-group"><input id="share" name="share" type="number" step="0.01" min="0.01" max="{{ b.price }}" value="{{ half }}" class="form-control" required><button class="btn btn-outline-primary">Split</button></div>
+      <p class="small text-muted mt-1 mb-0">The client gets the rest back. The platform fee applies to the provider's share only.</p></form>{% endif %}
+</div></div>
+<div class="col-md-7"><div class="card p-4"><h2 class="h5">Chat transcript</h2>
+  {% for m in chat %}<div class="border-top py-2"><strong>{{ m.sender.username }}</strong> <small class="text-muted">{{ m.created|date:"j M, g:i A" }}</small><br>{{ m.body }}</div>
+  {% empty %}<p class="text-muted mb-0">No messages.</p>{% endfor %}</div>
+  <div class="card p-4 mt-3"><h2 class="h5">Photos</h2><div class="row g-2">{% for p in photos %}<div class="col-6 col-md-4"><a href="{% url 'bookings:photo_file' p.pk %}" target="_blank" rel="noopener"><img class="img-fluid rounded border" src="{% url 'bookings:photo_file' p.pk %}" alt="{{ p.get_kind_display }} photo from {{ p.uploaded_by.username }}"></a><small class="text-muted">{{ p.get_kind_display }} · {{ p.uploaded_by.username }}</small></div>
+  {% empty %}<p class="text-muted mb-0">No photos.</p>{% endfor %}</div></div></div></div>
+{% endblock %}

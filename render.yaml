@@ -1,0 +1,37 @@
+# Free demo deployment: Render runs the site, Neon (https://neon.tech) holds the database. See "Free demo deployment" in README.md.
+services:
+  - type: web
+    name: extrahand
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: bash start.sh
+    healthCheckPath: /
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL          # paste the Neon connection string (the direct one, not the pooled one)
+        sync: false
+      - key: DEMO_MODE
+        value: "1"
+      - key: SEED_DEMO
+        value: "1"
+      - key: CRON_SECRET
+        generateValue: true
+      - key: CODE_CHANNEL          # the demo emails the 6-digit code; the SMS (Semaphore) code stays in the app for real use
+        value: email
+      - key: BREVO_API_KEY         # free email over HTTPS (Render's free plan blocks SMTP ports). Leave empty to show codes on screen instead
+        sync: false
+      - key: FCM_SERVICE_ACCOUNT   # optional: Firebase service-account JSON (one line) for push alerts to the Android app
+        sync: false
+      - key: DEFAULT_FROM_EMAIL    # a sender address you verified in Brevo, for example Extra Hand <you@gmail.com>
+        sync: false
+      - key: DJANGO_SUPERUSER_USERNAME
+        value: admin
+      - key: DJANGO_SUPERUSER_EMAIL
+        value: admin@example.com
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false

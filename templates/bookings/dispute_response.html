@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% load crispy_forms_tags %}
+{% block title %}Your side · {{ SITE_NAME }}{% endblock %}
+{% block content %}<div class="col-md-7 mx-auto card p-4"><h1 class="h3">Your side of the story</h1>
+<p class="text-muted">{{ booking.title }} · {{ booking.start|date:"D, j M · g:i A" }}. Someone reported a problem with this job. Tell our team what happened from your side. You can only do this once, so include what matters. Photos go on the job's Photos page.</p>
+<form method="post">{% csrf_token %}{{ form|crispy }}<button class="btn btn-primary">Send</button></form></div>{% endblock %}

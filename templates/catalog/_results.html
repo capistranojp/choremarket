@@ -1,0 +1,5 @@
+<div class="results">
+  <p class="text-muted">{{ services.paginator.count }} provider{{ services.paginator.count|pluralize }} found</p>
+  <div class="d-grid gap-3">{% for s in services %}{% include "catalog/_card.html" %}{% empty %}<p>No services match your filters.</p>{% endfor %}</div>
+  {% include "_pager.html" with page=services %}
+</div>

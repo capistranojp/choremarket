@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Privacy policy · {{ SITE_NAME }}{% endblock %}
+{% block content %}<article class="col-lg-8 mx-auto card p-4">
+<h1 class="h2">Privacy policy</h1>
+<p class="alert alert-warning">Draft: this page lists what {{ SITE_NAME }} collects today. Have a lawyer review it (for example against the Philippine Data Privacy Act) before you open to the public.</p>
+<h2 class="h5 mt-3">What we collect</h2>
+<ul><li>Account details: name, username, email, phone number (verified by text message) and a password, which we store only as a hash.</li>
+<li>For providers: bio, city, an approximate service-area pin rounded to about 1 km, service listings with photos, and a photo of a government ID that only our team sees and that is deleted once we approve or reject the account.</li>
+<li>For jobs: dates, addresses, notes, a rounded map pin for job posts, chat messages, before and after photos, reviews, reports and disputes.</li>
+<li>Money records: wallet top-ups, held, released and refunded amounts, fees, and payout requests with the account the provider asks to be paid to.</li>
+<li>Security data: the IP address and time of login and signup attempts, used to limit abuse.</li></ul>
+<h2 class="h5 mt-3">Who sees it</h2>
+<p>A client's exact address and phone number are shown to a provider only after the provider accepts the job. Job photos are visible only to the two people on the job and to our team. Phone numbers are never shown to people who have no job with you. Our team can see reports, disputes and the records needed to decide them.</p>
+<h2 class="h5 mt-3">Why we use it</h2>
+<p>To run bookings and payments, keep people safe, settle disputes, prevent fraud and abuse, and send you alerts about your jobs by email and in the app.</p>
+<h2 class="h5 mt-3">How long we keep it</h2>
+<p>We keep job and money records as long as needed to settle disputes and meet legal duties. Ask us to correct your details at any time. You can download a copy of your data or delete your account on the <a href="{% url 'my_data' %}">Your data</a> page. Deleting removes your name, contact details, bio, map pin, alerts and open job posts. Jobs, payments, chat and disputes involve other people, so they are kept and shown as “Deleted user”.</p>
+<h2 class="h5 mt-3">Sharing</h2>
+<p>We do not sell your data. We share it only with services that run {{ SITE_NAME }} for us (hosting, email and text messages) or when the law requires it.</p>
+</article>{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Chat · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="col-lg-8 mx-auto">
+  <a class="small" href="{% url 'chat:inbox' %}">← All messages</a>
+  <h1 class="h3 my-2">{{ other.get_full_name|default:other.username }}</h1>
+  <p class="text-muted">{{ booking.title }} · {{ booking.start|date:"D, j M · g:i A" }}{% if booking.status == "confirmed" or booking.status == "in_progress" %} · <a class="text-danger" href="{% url 'bookings:safety' booking.pk %}">I need help</a>{% endif %}</p>
+  <div class="card p-3 mb-3" style="min-height:300px;max-height:60vh;overflow:auto" id="messages"
+       hx-get="{% url 'chat:messages' booking.pk %}" hx-trigger="every 5s" hx-swap="innerHTML">{% include "chat/_messages.html" %}</div>
+  {% if booking.status in open_statuses %}
+  <form method="post" class="d-flex gap-2">{% csrf_token %}<div class="flex-grow-1">{{ form.body }}{% for e in form.body.errors %}<div class="text-danger small mt-1" role="alert">{{ e }}</div>{% endfor %}</div><button class="btn btn-primary">Send</button></form>
+  {% else %}<p class="text-muted">This job is finished, so the conversation is read-only.</p>{% endif %}
+</div>
+{% endblock %}

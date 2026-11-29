@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% load crispy_forms_tags %}
+{% block title %}Post a job · {{ SITE_NAME }}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>{% endblock %}
+{% block content %}<div class="col-md-7 mx-auto card p-4"><h1 class="h3 mb-3">Post a job</h1>
+<form method="post" hx-boost="false">{% csrf_token %}{{ form|crispy }}
+  <label class="form-label fw-semibold">Where is the job?</label>
+  <p class="text-muted small mb-2">Click the map to place a pin. Providers only see it rounded to about 1 km. Your exact address is shared only with the provider who accepts.</p>
+  <div id="map" style="height:280px" class="rounded border mb-2"></div>
+  <button type="button" class="btn btn-outline-primary mb-3" id="locate">Use my location</button>
+  <p class="text-muted small">Your budget is held from your wallet once a provider accepts, and released to them only after you give them the job code.</p>
+<div><button class="btn btn-accent">Post job</button></div></form>
+<script>
+(function () {
+  var lat = document.getElementById("id_latitude"), lng = document.getElementById("id_longitude");
+  var has = lat.value !== "" && lng.value !== "";
+  var map = L.map("map").setView(has ? [+lat.value, +lng.value] : [14.5995, 120.9842], has ? 13 : 10), pin = null;
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 18, attribution: "&copy; OpenStreetMap contributors"}).addTo(map);
+  function place(a, b) { lat.value = a.toFixed(2); lng.value = b.toFixed(2); if (pin) pin.setLatLng([a, b]); else pin = L.marker([a, b]).addTo(map); }
+  if (has) place(+lat.value, +lng.value);
+  map.on("click", function (e) { place(e.latlng.lat, e.latlng.lng); });
+  document.getElementById("locate").onclick = function () {
+    navigator.geolocation && navigator.geolocation.getCurrentPosition(function (p) { place(p.coords.latitude, p.coords.longitude); map.setView([p.coords.latitude, p.coords.longitude], 13); });
+  };
+})();
+</script></div>{% endblock %}

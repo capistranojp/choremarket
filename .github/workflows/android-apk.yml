@@ -1,0 +1,33 @@
+# Builds the Android app (a debug APK you can install on a phone). Run it from the Actions tab, "Build Android app", "Run workflow".
+# Needs one repository variable: APP_URL (Settings, Secrets and variables, Actions, Variables), for example https://extrahand.onrender.com
+# Optional secret GOOGLE_SERVICES_JSON: the google-services.json from your Firebase project, needed only for push alerts.
+name: Build Android app
+on:
+  workflow_dispatch:
+  push:
+    paths: ["mobile/**", ".github/workflows/android-apk.yml"]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      APP_URL: ${{ vars.APP_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: android-actions/setup-android@v3
+      - name: Install and sync
+        working-directory: mobile
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          npm ci
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json; fi
+          npx cap sync android
+      - name: Build the APK
+        working-directory: mobile/android
+        run: chmod +x gradlew && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: { name: extra-hand-apk, path: mobile/android/app/build/outputs/apk/debug/app-debug.apk }

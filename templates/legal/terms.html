@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Terms of use · {{ SITE_NAME }}{% endblock %}
+{% block content %}<article class="col-lg-8 mx-auto card p-4">
+<h1 class="h2">Terms of use</h1>
+<p class="alert alert-warning">Draft: this page describes how {{ SITE_NAME }} works today. Have a lawyer review and complete it before you open to the public.</p>
+<h2 class="h5 mt-3">What {{ SITE_NAME }} is</h2>
+<p>{{ SITE_NAME }} connects clients who need chores and errands done with independent service providers. Providers are not employees of {{ SITE_NAME }}. The agreement for each job is between the client and the provider.</p>
+<h2 class="h5 mt-3">Accounts</h2>
+<p>You must give true details and verify your phone number. One verified phone number belongs to one account. Keep your password and job codes private. Providers are reviewed by our team before they appear in search, and we may remove accounts that break these terms.</p>
+<h2 class="h5 mt-3">Payments and fees</h2>
+<p>The price is held from the client's wallet when a booking is requested or a job post is accepted, and released to the provider when the provider enters the client's job code after the work is done, or when our team decides a dispute in the provider's favour. Held money returns to the client if a request is declined, expires or is cancelled in time, or a dispute is decided in the client's favour. {{ SITE_NAME }} keeps {{ PLATFORM_FEE_PERCENT }}% of each completed job from the provider's earnings. A client who cancels a confirmed job less than 24 hours before it starts pays a cancellation fee to the provider. Payouts are sent by our team to the account the provider gives.</p>
+<h2 class="h5 mt-3">Job codes</h2>
+<p>When a provider accepts a job, the client gets a 6-digit code. Give it to the provider only after the work is done. If a job's code is not entered and no problem is reported within 12 hours after the scheduled end, both people cannot accept or create new jobs until the code is entered or a problem is reported.</p>
+<h2 class="h5 mt-3">Behaviour</h2>
+<p>Do not share phone numbers, emails or links in chat to take a job off the platform, harass anyone, post false jobs or reviews, or ask for services that are illegal or dangerous. Requests in the Other category are checked by our team before providers see them, and we may refuse or remove any request or listing that breaks these rules. In an emergency call your local emergency number first, then use the "I need help" button.</p>
+<h2 class="h5 mt-3">Problems and disputes</h2>
+<p>Either person can report a problem on an active job. Our team reviews the chat, photos and reports and decides whether the held money is refunded or paid. Our decision is final inside {{ SITE_NAME }}.</p>
+<h2 class="h5 mt-3">Liability</h2>
+<p>{{ SITE_NAME }} does not guarantee the quality, safety or legality of any service and is not responsible for loss or damage caused by a client or provider, to the extent the law allows.</p>
+{% if SUPPORT_EMAIL %}<p class="mb-0">Questions: <a href="mailto:{{ SUPPORT_EMAIL }}">{{ SUPPORT_EMAIL }}</a></p>{% endif %}
+</article>{% endblock %}

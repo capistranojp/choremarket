@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="py-5">
+  <h1 class="display-5 fw-bold col-lg-8">Get everyday chores done by people you can trust</h1>
+  <p class="lead text-muted col-lg-7">Book verified local providers for laundry, groceries, cleaning, repairs and more. Pay safely and rate every job.</p>
+  <form action="{% url 'search' %}" class="card p-2 col-lg-7"><div class="d-flex gap-2">
+    <input class="form-control border-0" name="q" placeholder="What do you need help with?" aria-label="Search services">
+    <button class="btn btn-primary">Search</button></div></form>
+</section>
+<h2 class="h4 mb-3">Browse by category</h2>
+<div class="row g-3 mb-5">{% for c in categories %}
+  <div class="col-6 col-md-2"><a class="card cat-tile d-block fw-semibold" href="{% url 'search' %}?category={{ c.slug }}">{{ c.name }}</a></div>
+{% empty %}<p class="text-muted">No categories yet. Add some in the admin.</p>{% endfor %}</div>
+<h2 class="h4 mb-3">Popular providers</h2>
+<div class="row g-3">{% for s in featured %}<div class="col-md-3">{% include "catalog/_card.html" %}</div>{% empty %}<p class="text-muted">No approved providers yet.</p>{% endfor %}</div>
+{% endblock %}

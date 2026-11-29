@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% load crispy_forms_tags %}
+{% block title %}Profile · {{ SITE_NAME }}{% endblock %}
+{% block head %}{% if user.is_provider %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>{% endif %}{% endblock %}
+{% block content %}<div class="col-md-6 mx-auto card p-4"><h1 class="h3 mb-3">Your profile</h1>
+<form method="post" hx-boost="false" enctype="multipart/form-data">{% csrf_token %}{{ form|crispy }}{% if user.is_provider and user.provider_profile.id_photo %}<p class="small text-success mb-3">✓ ID photo received. Our team will check it.</p>{% endif %}{% if user.email %}<p class="small mb-3">{% if user.email_verified %}✓ Email confirmed{% else %}Email not confirmed. <button class="btn btn-link btn-sm p-0 align-baseline" formaction="{% url 'send_email_link' %}" formnovalidate>Send the link again</button>{% endif %}</p>{% endif %}{% if user.phone %}<p class="small mb-3">{% if user.phone_verified %}✓ Phone verified{% else %}Phone not verified. <a href="{% url 'verify_phone' %}">Verify it</a>{% endif %}</p>{% endif %}
+{% if user.is_provider %}
+  <label class="form-label fw-semibold">Service area</label>
+  <p class="text-muted small mb-2">Click the map to place a pin near where you work. We round it to about 1 km, so clients see how far you are but never your exact address.</p>
+  <div id="map" style="height:280px" class="rounded border mb-2"></div>
+  <button type="button" class="btn btn-outline-primary mb-3" id="locate">Use my location</button>
+  <button type="button" class="btn btn-outline-primary mb-3" id="clear">Remove pin</button>
+{% endif %}
+<div><button class="btn btn-primary">Save</button></div></form>
+{% if user.is_provider %}
+<script>
+(function () {
+  var lat = document.getElementById("id_latitude"), lng = document.getElementById("id_longitude");
+  var has = lat.value !== "" && lng.value !== "";
+  var map = L.map("map").setView(has ? [+lat.value, +lng.value] : [14.5995, 120.9842], has ? 13 : 10), pin = null;
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 18, attribution: "&copy; OpenStreetMap contributors"}).addTo(map);
+  function place(a, b) { lat.value = a.toFixed(2); lng.value = b.toFixed(2); if (pin) pin.setLatLng([a, b]); else pin = L.marker([a, b]).addTo(map); }
+  if (has) place(+lat.value, +lng.value);
+  map.on("click", function (e) { place(e.latlng.lat, e.latlng.lng); });
+  document.getElementById("clear").onclick = function () { lat.value = lng.value = ""; if (pin) { map.removeLayer(pin); pin = null; } };
+  document.getElementById("locate").onclick = function () {
+    navigator.geolocation && navigator.geolocation.getCurrentPosition(function (p) { place(p.coords.latitude, p.coords.longitude); map.setView([p.coords.latitude, p.coords.longitude], 13); });
+  };
+})();
+</script>{% endif %}
+<p class="small mt-4 mb-0 border-top pt-3"><a href="{% url 'my_data' %}">Download or delete your data</a></p>
+</div>{% endblock %}

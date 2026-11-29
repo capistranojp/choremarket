@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% load crispy_forms_tags %}
+{% block title %}I need help · {{ SITE_NAME }}{% endblock %}
+{% block content %}<div class="col-md-7 mx-auto card p-4"><h1 class="h3">I need help</h1>
+<div class="alert alert-danger"><strong>In immediate danger? Call 911 or your local emergency number first.</strong> We are not an emergency service and can't send help to you.</div>
+<p class="text-muted">{{ booking.title }} · {{ booking.start|date:"D, j M · g:i A" }}. This alerts our team right away. They will contact you on your verified phone number. <strong>The other person is not told.</strong></p>
+<form method="post">{% csrf_token %}{{ form|crispy }}<button class="btn btn-danger">Alert our team</button></form></div>{% endblock %}
