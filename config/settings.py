@@ -75,6 +75,9 @@ INSTALLED_APPS = [
     "notifications",
 ]
 
+# Django's default ("same-origin") sends no Referer to other sites, and OpenStreetMap's tile servers answer 403 "Access blocked" without one.
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",

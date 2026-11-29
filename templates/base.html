@@ -10,6 +10,11 @@
   <link rel="icon" type="image/svg+xml" href="{% static 'img/logo.svg' %}">
   <link href="{% static 'css/app.css' %}" rel="stylesheet">
   <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  <script>
+    // A thin bar runs across the top while a page loads (the free host can take a minute to wake up).
+    document.addEventListener("htmx:beforeRequest", function (e) { if (e.detail.requestConfig && e.detail.requestConfig.boosted) document.documentElement.classList.add("cm-loading"); });
+    document.addEventListener("htmx:afterRequest", function () { document.documentElement.classList.remove("cm-loading"); });
+  </script>
   {% block head %}{% endblock %}
 </head>
 <body hx-boost="true">

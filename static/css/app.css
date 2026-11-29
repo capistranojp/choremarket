@@ -33,9 +33,37 @@ h1, h2, h3, h4, h5 { font-weight: 600; color: #1E3A8A; }
 .htmx-request .results { opacity: .5; transition: opacity .15s; }
 /* Page-to-page fade using the browser's View Transitions. */
 @view-transition { navigation: auto; }
-@media (prefers-reduced-motion: reduce) { *, ::view-transition-group(*) { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after, ::view-transition-group(*) { animation: none !important; transition: none !important; } }
 
 /* Nav links stay on one line each and wrap as a group, so the bar never gets wider than a phone screen. */
-.navbar a.fw-semibold { white-space: nowrap; }
 @media (min-width: 768px) { .w-md-auto { width: auto !important; } }
 .card .btn { white-space: nowrap; }
+
+/* Motion. Everything below is switched off by the reduced-motion rule above. */
+@keyframes cm-rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes cm-slide { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes cm-pop { 50% { transform: scale(1.3); } }
+@keyframes cm-load { from { transform: scaleX(0); } to { transform: scaleX(.9); } }
+/* Page content rises in on every page, and cards in a grid follow one after another. */
+main > :not(.row), .row > [class*="col"] { animation: cm-rise .4s ease-out backwards; }
+main > .alert { animation-name: cm-slide; }
+main > :nth-child(2), .row > :nth-child(2) { animation-delay: .05s; }
+main > :nth-child(3), .row > :nth-child(3) { animation-delay: .1s; }
+main > :nth-child(4), .row > :nth-child(4) { animation-delay: .15s; }
+main > :nth-child(5), .row > :nth-child(5) { animation-delay: .2s; }
+main > :nth-child(6), .row > :nth-child(6) { animation-delay: .25s; }
+main > :nth-child(n+7), .row > :nth-child(n+7) { animation-delay: .3s; }
+/* Hover and press feedback. */
+.btn { transition: transform .12s ease, background-color .15s, border-color .15s, color .15s; }
+.btn:not(:disabled):hover { transform: translateY(-1px); }
+.btn:not(:disabled):active { transform: scale(.97); }
+a.card, .cat-tile { transition: transform .2s ease, border-color .2s ease; }
+a.card:hover, .cat-tile:hover { transform: translateY(-3px); border-color: #1E40AF; }
+.navbar a.fw-semibold { position: relative; white-space: nowrap; }
+.navbar a.fw-semibold::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: currentColor; transform: scaleX(0); transition: transform .25s ease; }
+.navbar a.fw-semibold:hover::after { transform: scaleX(1); }
+.navbar-brand img { transition: transform .4s ease; }
+.navbar-brand:hover img { transform: rotate(-10deg) scale(1.1); }
+.navbar .badge { animation: cm-pop .5s ease-out; }
+/* Loading bar, switched on by the script in base.html. */
+html.cm-loading::before { content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 3px; background: var(--cm-accent); transform-origin: left; z-index: 2000; animation: cm-load 8s cubic-bezier(.1, .7, .2, 1) forwards; }
