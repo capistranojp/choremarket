@@ -5,7 +5,7 @@
   <p class="lead text-muted col-lg-7">Book verified local providers for laundry, groceries, cleaning, repairs and more. Pay safely and rate every job.</p>
   <form action="{% url 'search' %}" class="card p-2 col-lg-7"><div class="d-flex gap-2">
     <input class="form-control border-0" name="q" placeholder="What do you need help with?" aria-label="Search services">
-    <button class="btn btn-primary">Search</button></div></form>
+    <button class="btn btn-primary" title="Search" aria-label="Search"><i class="bi bi-search" aria-hidden="true"></i></button></div></form>
 </section>
 <h2 class="h4 mb-3">Browse by category</h2>
 <div class="row g-3 mb-5">{% for c in categories %}

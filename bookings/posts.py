@@ -47,6 +47,23 @@ def posts(request):
 
 
 @login_required
+def jobs(request):
+    """Every open job, near or far. Accepting is still limited to the provider's own service area."""
+    profile = getattr(request.user, "provider_profile", None)
+    if not request.user.is_provider:
+        raise PermissionDenied
+    if not (profile and profile.approved):
+        return render(request, "bookings/jobs.html", {"unapproved": True})
+    # shortcut: same as posts(), every open post is loaded and measured in Python.
+    open_posts = list(JobPost.objects.filter(status=JobPost.Status.OPEN, client__is_active=True, start__gt=timezone.now()).select_related("category").order_by("start"))
+    for post in open_posts:
+        post.distance = None if profile.latitude is None else distance_km(profile.latitude, profile.longitude, post.latitude, post.longitude)
+        post.in_area = post.distance is not None and post.distance <= JobPost.RADIUS_KM
+    page, query = paginate(request, open_posts)
+    return render(request, "bookings/jobs.html", {"posts": page, "query": query, "radius": JobPost.RADIUS_KM, "no_pin": profile.latitude is None})
+
+
+@login_required
 def post_new(request):
     if request.user.is_provider:
         raise PermissionDenied("Providers cannot post jobs.")

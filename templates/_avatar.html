@@ -1,0 +1,1 @@
+{% comment %}A round profile picture, or the person's initials. u = the user, size = pixels.{% endcomment %}<span class="avatar-wrap" style="--s:{{ size }}px">{% if u.avatar %}<img src="{{ u.avatar.url }}" alt="" width="{{ size }}" height="{{ size }}" loading="lazy">{% else %}{{ u.initials }}{% endif %}</span>

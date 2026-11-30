@@ -8,9 +8,9 @@
   <label class="form-label fw-semibold">Where is the job?</label>
   <p class="text-muted small mb-2">Click the map to place a pin. Providers only see it rounded to about 1 km. Your exact address is shared only with the provider who accepts.</p>
   <div id="map" style="height:280px" class="rounded border mb-2"></div>
-  <button type="button" class="btn btn-outline-primary mb-3" id="locate">Use my location</button>
+  <button type="button" class="btn btn-outline-primary mb-3" id="locate" title="Use my location" aria-label="Use my location"><i class="bi bi-geo-alt" aria-hidden="true"></i></button>
   <p class="text-muted small">Your budget is held from your wallet once a provider accepts, and released to them only after you give them the job code.</p>
-<div><button class="btn btn-accent">Post job</button></div></form>
+<div><button class="btn btn-accent" title="Post job" aria-label="Post job"><i class="bi bi-megaphone" aria-hidden="true"></i></button></div></form>
 <script>
 (function () {
   var lat = document.getElementById("id_latitude"), lng = document.getElementById("id_longitude");

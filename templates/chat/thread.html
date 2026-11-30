@@ -3,12 +3,12 @@
 {% block content %}
 <div class="col-lg-8 mx-auto">
   <a class="small" href="{% url 'chat:inbox' %}">← All messages</a>
-  <h1 class="h3 my-2">{{ other.get_full_name|default:other.username }}</h1>
+  <h1 class="h3 my-2 d-flex align-items-center gap-2">{% if other.is_provider %}<a href="{% url 'provider' other.pk %}" title="See their page" aria-label="See their page">{% include "_avatar.html" with u=other size=40 %}</a>{% else %}{% include "_avatar.html" with u=other size=40 %}{% endif %}{{ other.get_full_name|default:other.username }}</h1>
   <p class="text-muted">{{ booking.title }} · {{ booking.start|date:"D, j M · g:i A" }}{% if booking.status == "confirmed" or booking.status == "in_progress" %} · <a class="text-danger" href="{% url 'bookings:safety' booking.pk %}">I need help</a>{% endif %}</p>
   <div class="card p-3 mb-3" style="min-height:300px;max-height:60vh;overflow:auto" id="messages"
        hx-get="{% url 'chat:messages' booking.pk %}" hx-trigger="every 5s" hx-swap="innerHTML">{% include "chat/_messages.html" %}</div>
   {% if booking.status in open_statuses %}
-  <form method="post" class="d-flex gap-2">{% csrf_token %}<div class="flex-grow-1">{{ form.body }}{% for e in form.body.errors %}<div class="text-danger small mt-1" role="alert">{{ e }}</div>{% endfor %}</div><button class="btn btn-primary">Send</button></form>
+  <form method="post" class="d-flex gap-2">{% csrf_token %}<div class="flex-grow-1">{{ form.body }}{% for e in form.body.errors %}<div class="text-danger small mt-1" role="alert">{{ e }}</div>{% endfor %}</div><button class="btn btn-primary" title="Send" aria-label="Send"><i class="bi bi-send" aria-hidden="true"></i></button></form>
   {% else %}<p class="text-muted">This job is finished, so the conversation is read-only.</p>{% endif %}
 </div>
 {% endblock %}

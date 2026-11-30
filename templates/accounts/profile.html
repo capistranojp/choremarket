@@ -3,16 +3,16 @@
 {% block head %}{% if user.is_provider %}
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>{% endif %}{% endblock %}
-{% block content %}<div class="col-md-6 mx-auto card p-4"><h1 class="h3 mb-3">Your profile</h1>
-<form method="post" hx-boost="false" enctype="multipart/form-data">{% csrf_token %}{{ form|crispy }}{% if user.is_provider and user.provider_profile.id_photo %}<p class="small text-success mb-3">✓ ID photo received. Our team will check it.</p>{% endif %}{% if user.email %}<p class="small mb-3">{% if user.email_verified %}✓ Email confirmed{% else %}Email not confirmed. <button class="btn btn-link btn-sm p-0 align-baseline" formaction="{% url 'send_email_link' %}" formnovalidate>Send the link again</button>{% endif %}</p>{% endif %}{% if user.phone %}<p class="small mb-3">{% if user.phone_verified %}✓ Phone verified{% else %}Phone not verified. <a href="{% url 'verify_phone' %}">Verify it</a>{% endif %}</p>{% endif %}
+{% block content %}<div class="col-md-6 mx-auto card p-4"><h1 class="h3 mb-3 d-flex align-items-center gap-3">{% include "_avatar.html" with u=user size=72 %}Your profile</h1>
+<form method="post" hx-boost="false" enctype="multipart/form-data">{% csrf_token %}{{ form|crispy }}{% if user.is_provider and user.provider_profile.id_photo %}<p class="small text-success mb-3">✓ ID photo received. Our team will check it.</p>{% endif %}{% if user.email %}<p class="small mb-3">{% if user.email_verified %}✓ Email confirmed{% else %}Email not confirmed. <button class="btn btn-sm btn-outline-primary ms-1" formaction="{% url 'send_email_link' %}" formnovalidate title="Send the link again" aria-label="Send the link again"><i class="bi bi-envelope" aria-hidden="true"></i></button>{% endif %}</p>{% endif %}{% if user.phone %}<p class="small mb-3">{% if user.phone_verified %}✓ Phone verified{% else %}Phone not verified. <a href="{% url 'verify_phone' %}">Verify it</a>{% endif %}</p>{% endif %}
 {% if user.is_provider %}
   <label class="form-label fw-semibold">Service area</label>
   <p class="text-muted small mb-2">Click the map to place a pin near where you work. We round it to about 1 km, so clients see how far you are but never your exact address.</p>
   <div id="map" style="height:280px" class="rounded border mb-2"></div>
-  <button type="button" class="btn btn-outline-primary mb-3" id="locate">Use my location</button>
-  <button type="button" class="btn btn-outline-primary mb-3" id="clear">Remove pin</button>
+  <button type="button" class="btn btn-outline-primary mb-3" id="locate" title="Use my location" aria-label="Use my location"><i class="bi bi-geo-alt" aria-hidden="true"></i></button>
+  <button type="button" class="btn btn-outline-primary mb-3" id="clear" title="Remove pin" aria-label="Remove pin"><i class="bi bi-x-circle" aria-hidden="true"></i></button>
 {% endif %}
-<div><button class="btn btn-primary">Save</button></div></form>
+<div><button class="btn btn-primary" title="Save" aria-label="Save"><i class="bi bi-floppy" aria-hidden="true"></i></button></div></form>
 {% if user.is_provider %}
 <script>
 (function () {

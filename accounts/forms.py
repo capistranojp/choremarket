@@ -1,6 +1,9 @@
-from django.contrib.auth.forms import UserCreationForm
+import io
 
 from django import forms
+from django.contrib.auth.forms import UserCreationForm
+from django.core.files.base import ContentFile
+from PIL import Image, ImageOps
 
 from . import phone
 from .models import ProviderProfile, User
@@ -39,6 +42,8 @@ class SignupForm(UserCreationForm):
 
 
 class ProfileForm(forms.Form):
+    avatar = forms.ImageField(required=False, label="Profile picture", help_text="Other people see it. JPG or PNG, up to 5 MB. We shrink it to a small square.")
+    remove_avatar = forms.BooleanField(required=False, label="Remove my picture")
     email = forms.EmailField(required=False, help_text="Used to reset your password and to email you alerts.")
     phone = forms.CharField(max_length=20, required=False, help_text="Shown to the other person only after a booking is accepted.")
     bio = forms.CharField(max_length=1000, required=False, widget=forms.Textarea(attrs={"rows": 4}))
@@ -61,6 +66,14 @@ class ProfileForm(forms.Form):
     def clean_phone(self):
         return clean_number(self.cleaned_data["phone"], self.user) if self.cleaned_data["phone"] else ""
 
+    def clean_avatar(self):
+        photo = self.cleaned_data["avatar"]
+        if photo and photo.size > 5 * 1024 * 1024:
+            raise forms.ValidationError("That photo is over 5 MB.")
+        if photo and photo.image.format not in ("JPEG", "PNG"):
+            raise forms.ValidationError("Use a JPG or PNG photo.")
+        return photo
+
     def clean_id_photo(self):
         photo = self.cleaned_data["id_photo"]
         if photo and photo.size > 5 * 1024 * 1024:
@@ -80,6 +93,16 @@ class ProfileForm(forms.Form):
         if self.cleaned_data["phone"] != self.user.phone:  # a new number has to be verified again
             self.user.phone, self.user.phone_verified, self.user.phone_code_hash = self.cleaned_data["phone"], False, ""
             self.user.save(update_fields=["phone", "phone_verified", "phone_code_hash"])
+        photo = self.cleaned_data["avatar"]
+        if photo or self.cleaned_data["remove_avatar"]:
+            self.user.avatar.delete(save=False)
+        if photo:
+            img = ImageOps.fit(ImageOps.exif_transpose(Image.open(photo)).convert("RGB"), (256, 256))  # square, and re-encoding drops the photo's GPS tags
+            buf = io.BytesIO()
+            img.save(buf, "JPEG", quality=85)
+            self.user.avatar.save("avatar.jpg", ContentFile(buf.getvalue()), save=False)
+        if photo or self.cleaned_data["remove_avatar"]:
+            self.user.save(update_fields=["avatar"])
         if self.profile:
             self.profile.bio, self.profile.city = self.cleaned_data["bio"], self.cleaned_data["city"]
             lat, lng = self.cleaned_data["latitude"], self.cleaned_data["longitude"]

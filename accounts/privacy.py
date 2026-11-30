@@ -26,7 +26,7 @@ def export(user):
         "exported_at": timezone.now().isoformat(),
         "account": {
             "username": user.username, "name": user.get_full_name(), "email": user.email, "phone": user.phone, "phone_verified": user.phone_verified,
-            "role": user.role, "joined": user.date_joined.isoformat(),
+            "role": user.role, "joined": user.date_joined.isoformat(), "has_profile_picture": bool(user.avatar),
         },
         "bookings_as_client": [
             {"id": b.pk, "job": b.title, "provider": name(b.provider), "start": b.start, "end": b.end, "price": b.price, "status": b.status,
@@ -74,6 +74,7 @@ def blockers(user):
 def anonymise(user):
     """Call inside a transaction, after blockers() came back empty."""
     user.username, user.first_name, user.last_name = f"deleted-{user.pk}", "Deleted user", ""
+    user.avatar.delete(save=False)
     user.email = user.phone = user.phone_code_hash = ""
     user.email_verified = user.phone_verified = False
     user.phone_code_expires, user.phone_code_sent = None, None

@@ -13,8 +13,13 @@ jobs:
       APP_URL: ${{ vars.APP_URL }}
     steps:
       - uses: actions/checkout@v4
+      - name: Check setup
+        run: |
+          case "$APP_URL" in https://*) ;; *) echo "::error::Add a repository VARIABLE (not a secret) named APP_URL, starting with https://, for example https://extrahand.onrender.com (Settings, Secrets and variables, Actions, Variables tab)"; exit 1;; esac
+          test -f mobile/package-lock.json || { echo "::error::mobile/package-lock.json is missing. Upload the whole mobile folder."; exit 1; }
+          test -f mobile/android/gradlew || { echo "::error::mobile/android is missing or incomplete. Upload the whole mobile folder."; exit 1; }
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
+        with: { node-version: 22 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - uses: android-actions/setup-android@v3

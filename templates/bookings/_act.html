@@ -1,1 +1,1 @@
-<form method="post" action="{% url 'bookings:act' b.pk action %}">{% csrf_token %}<button class="btn text-nowrap {{ cls }}">{{ label }}</button></form>
+<form method="post" action="{% url 'bookings:act' b.pk action %}">{% csrf_token %}<button class="btn text-nowrap {{ cls }}" title="{{ label }}" aria-label="{{ label }}"><i class="bi bi-{{ icon }}" aria-hidden="true"></i></button></form>

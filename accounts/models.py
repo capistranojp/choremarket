@@ -8,6 +8,10 @@ from django.db import models
 from django.db.models import Q
 
 
+def avatar_path(instance, filename):
+    return f"avatars/{uuid.uuid4().hex}.jpg"  # always re-saved as a small JPEG, so the extension is known
+
+
 class User(AbstractUser):
     class Role(models.TextChoices):
         CLIENT = "client", "Client"
@@ -16,6 +20,7 @@ class User(AbstractUser):
     # Admins are Django staff/superusers, so they need no role of their own.
     role = models.CharField(max_length=10, choices=Role.choices, default=Role.CLIENT)
     phone = models.CharField(max_length=20, blank=True)  # masked until a booking is accepted
+    avatar = models.ImageField(upload_to=avatar_path, blank=True)  # public profile picture, 256 px square
     phone_verified = models.BooleanField(default=False, editable=False)
     email_verified = models.BooleanField(default=False, editable=False)
     # Verification state. The code itself is never stored, only its HMAC.
@@ -26,6 +31,12 @@ class User(AbstractUser):
 
     class Meta(AbstractUser.Meta):
         constraints = [models.UniqueConstraint(fields=["phone"], condition=Q(phone_verified=True) & ~Q(phone=""), name="unique_verified_phone")]
+
+    @property
+    def initials(self):
+        """Shown in place of a picture."""
+        parts = self.get_full_name().split() or [self.username]
+        return (parts[0][0] + (parts[-1][0] if len(parts) > 1 else parts[0][1:2])).upper()
 
     @property
     def is_provider(self):

@@ -6,6 +6,6 @@
   <div class="card p-4 mb-4">{{ form|crispy }}</div>
   <div class="card p-4 mb-4"><h2 class="h5">Packages</h2><p class="text-muted small">Up to 3. Leave a package blank to skip it. Tick "Remove this package" to delete it; if it already has bookings it is hidden instead, and those bookings are not affected. Prices on existing bookings do not change when you edit a package.</p>
     {{ formset.management_form }}{% for f in formset %}<div class="border-top pt-3 mt-3">{{ f|crispy }}</div>{% endfor %}</div>
-  <button class="btn btn-primary">Save service</button>
+  <button class="btn btn-primary" title="Save service" aria-label="Save service"><i class="bi bi-floppy" aria-hidden="true"></i></button>
 </form>
 {% endblock %}

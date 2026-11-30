@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}All jobs · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<h1 class="mb-1">All jobs</h1>
+{% if unapproved %}<div class="alert alert-warning">Your provider account is waiting for admin approval. You can see and accept jobs after that.</div>
+{% else %}
+{% if no_pin %}<div class="alert alert-warning">Add your service area on your <a href="{% url 'profile' %}" hx-boost="false">profile</a> so you can accept jobs.</div>{% endif %}
+<p class="text-muted mb-4">Every open job, soonest first. You can accept the ones within {{ radius }} km of your service area. The first provider to accept gets the job at the client's budget. The exact address is shown after you accept.</p>
+<div class="d-grid gap-3">{% for p in posts %}{% include "bookings/_job_card.html" with can_accept=p.in_area %}
+{% empty %}<p class="text-muted">No open jobs right now.</p>{% endfor %}</div>
+{% include "_pager.html" with page=posts %}
+{% endif %}
+{% endblock %}

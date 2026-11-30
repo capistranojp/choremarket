@@ -1,6 +1,6 @@
 <a class="card h-100 p-3 text-decoration-none" href="{% url 'detail' s.pk %}">
   <h3 class="h5">{{ s.title }}</h3>
-  <p class="text-muted small mb-2">{{ s.provider.get_full_name|default:s.provider.username }} · {{ s.category }}</p>
+  <p class="text-muted small mb-2 d-flex align-items-center gap-2">{% include "_avatar.html" with u=s.provider size=24 %}<span>{{ s.provider.get_full_name|default:s.provider.username }} · {{ s.category }}</span></p>
   {% if s.distance_km is not None %}<p class="small text-muted mb-1">{{ s.distance_km|floatformat:1 }} km away</p>{% endif %}
   <p class="small mb-2">{% if s.rating %}★ {{ s.rating|floatformat:1 }} ({{ s.reviews }}){% else %}New{% endif %}</p>
   <p class="fw-semibold mb-0">From ₱{{ s.min_price|floatformat:0 }}</p>

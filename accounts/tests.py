@@ -1,9 +1,14 @@
+import io
+import os
 import json
 import re
+import shutil
+import tempfile
 from datetime import timedelta
 from unittest import mock
 
 from django.core import mail
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.mail import EmailMessage
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
@@ -13,7 +18,7 @@ from payments.models import Payout
 
 from . import phone, throttle, twofa
 from .mail_brevo import EmailBackend as BrevoBackend
-from .models import AuditEntry, StaffDevice, Throttle, User
+from .models import AuditEntry, ProviderProfile, StaffDevice, Throttle, User
 
 SENT = []
 
@@ -559,3 +564,85 @@ class BrevoBackendTests(TestCase):
             with self.assertRaises(OSError):
                 BrevoBackend().send_messages([self.message()])
             self.assertEqual(BrevoBackend(fail_silently=True).send_messages([self.message()]), 0)
+
+
+def picture(fmt="PNG", size=(40, 20)):
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("RGB", size, "red").save(buf, fmt)
+    return SimpleUploadedFile("me." + fmt.lower(), buf.getvalue())
+
+
+MEDIA_TMP = tempfile.mkdtemp()
+
+
+@override_settings(MEDIA_ROOT=MEDIA_TMP)
+class AvatarTests(TestCase):
+    @classmethod
+    def tearDownClass(cls):
+        super().tearDownClass()
+        shutil.rmtree(MEDIA_TMP, ignore_errors=True)
+
+    def setUp(self):
+        self.user = User.objects.create_user("mia", password="x", first_name="Mia", last_name="Cruz")
+        self.client.force_login(self.user)
+
+    def upload(self, f):
+        return self.client.post(reverse("profile"), {"phone": "", "email": "", "avatar": f})
+
+    def test_picture_is_saved_as_a_small_square(self):
+        from PIL import Image
+
+        self.assertRedirects(self.upload(picture()), reverse("profile"))
+        self.user.refresh_from_db()
+        with Image.open(self.user.avatar.path) as img:
+            self.assertEqual((img.format, img.size), ("JPEG", (256, 256)))
+
+    def test_other_formats_and_non_images_are_refused(self):
+        self.assertContains(self.upload(picture("GIF")), "Use a JPG or PNG photo.")
+        self.assertContains(self.upload(SimpleUploadedFile("x.png", b"not an image")), "valid image")
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.avatar)
+
+    def test_new_picture_replaces_the_old_file_and_remove_deletes_it(self):
+        self.upload(picture())
+        self.user.refresh_from_db()
+        old = self.user.avatar.path
+        self.upload(picture())
+        self.user.refresh_from_db()
+        self.assertNotEqual(old, self.user.avatar.path)
+        self.assertFalse(os.path.exists(old))
+        path = self.user.avatar.path
+        self.client.post(reverse("profile"), {"phone": "", "email": "", "remove_avatar": "on"})
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.avatar)
+        self.assertFalse(os.path.exists(path))
+
+    def test_deleting_the_account_deletes_the_picture(self):
+        from . import privacy
+
+        self.upload(picture())
+        self.user.refresh_from_db()
+        path = self.user.avatar.path
+        privacy.anonymise(self.user)
+        self.assertFalse(os.path.exists(path))
+
+    def test_initials_stand_in_for_a_missing_picture(self):
+        self.assertEqual(self.user.initials, "MC")
+        self.assertEqual(User(username="zed").initials, "ZE")
+        self.assertContains(self.client.get(reverse("profile")), ">MC<")
+
+    def test_provider_page_is_public_only_for_approved_providers(self):
+        ana = User.objects.create_user("ana", password="x", role="provider")
+        profile = ProviderProfile.objects.create(user=ana, bio="I fold laundry.")
+        self.assertEqual(self.client.get(reverse("provider", args=[ana.pk])).status_code, 404)  # not approved yet
+        profile.approved = True
+        profile.save()
+        self.assertContains(self.client.get(reverse("provider", args=[ana.pk])), "I fold laundry.")
+        self.assertEqual(self.client.get(reverse("provider", args=[self.user.pk])).status_code, 404)  # a client has no public page
+
+    def test_top_bar_has_the_account_menu(self):
+        r = self.client.get(reverse("search"))
+        self.assertContains(r, "Your account menu")
+        self.assertContains(r, 'aria-current="page"')

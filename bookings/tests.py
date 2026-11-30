@@ -694,7 +694,7 @@ class PaginationTests(Base):
         self.assertNotContains(self.page(q="S01"), "Page 1 of")
 
     def test_partial_updates_and_distance_sort_still_paginate(self):
-        r = self.client.get(reverse("search"), {"lat": "14.6", "lng": "121.0", "sort": "distance", "page": "2"}, HTTP_HX_REQUEST="true")
+        r = self.client.get(reverse("search"), {"lat": "14.6", "lng": "121.0", "sort": "distance", "page": "2"}, HTTP_HX_REQUEST="true", HTTP_HX_TARGET="results")
         self.assertNotContains(r, "<html")
         self.assertEqual(r.context["services"].number, 2)
 
@@ -1060,6 +1060,24 @@ class JobPostTests(Base):
         self.assertContains(self.client.post(url, self.form_data(start="2020-01-01T10:00")), "future")
         self.assertContains(self.client.post(url, self.form_data(budget="5000")), "wallet balance")
         self.assertFalse(JobPost.objects.filter(title="Clean garage").exists())
+
+    def test_all_jobs_lists_far_jobs_but_only_nearby_ones_can_be_accepted(self):
+        self.client.force_login(self.far)
+        r = self.client.get(reverse("bookings:jobs"))
+        self.assertContains(r, "Wash curtains")
+        self.assertContains(r, "Outside your service area")
+        self.assertNotContains(r, "Accept job")
+        self.assertNotContains(r, "Secret St 9")
+        self.assertEqual(self.accept(self.far).status_code, 403)
+        self.client.force_login(self.provider)
+        self.assertContains(self.client.get(reverse("bookings:jobs")), "Accept job")
+
+    def test_all_jobs_is_for_approved_providers_only(self):
+        self.client.force_login(self.client_user)
+        self.assertEqual(self.client.get(reverse("bookings:jobs")).status_code, 403)
+        ProviderProfile.objects.filter(user=self.kim).update(approved=False)
+        self.client.force_login(self.kim)
+        self.assertNotContains(self.client.get(reverse("bookings:jobs")), "Wash curtains")
 
     def test_providers_cannot_post(self):
         self.client.force_login(self.provider)

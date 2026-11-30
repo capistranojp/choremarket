@@ -7,6 +7,7 @@ urlpatterns = [
     path("", views.mine, name="mine"),
     path("new/<int:package_id>/", views.create, name="create"),
     path("posts/", posts.posts, name="posts"),
+    path("jobs/", posts.jobs, name="jobs"),
     path("posts/new/", posts.post_new, name="post_new"),
     path("posts/<int:pk>/delete/", posts.post_delete, name="post_delete"),
     path("posts/<int:pk>/accept/", posts.post_accept, name="post_accept"),

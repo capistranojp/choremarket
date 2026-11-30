@@ -7,11 +7,10 @@
   --bs-border-color: #BFDBFE; --bs-link-color: #1E40AF;
   --cm-accent: #EA580C; --cm-muted: #E9EEF6; --cm-muted-fg: #475569; --cm-input-border: #64748B;
 }
-h1, h2, h3, h4, h5, .navbar-brand, .btn { font-family: "Poppins", sans-serif; }
+h1, h2, h3, h4, h5, .btn { font-family: "Poppins", sans-serif; }
 h1, h2, h3, h4, h5 { font-weight: 600; color: #1E3A8A; }
 .text-muted, .text-body-secondary { color: var(--cm-muted-fg) !important; }
-.navbar, .card { background: #fff; border: 1px solid var(--bs-border-color); box-shadow: none; border-radius: 12px; }
-.navbar { border-radius: 0; border-width: 0 0 1px; }
+.card { background: #fff; border: 1px solid var(--bs-border-color); box-shadow: none; border-radius: 12px; }
 .btn { min-height: 44px; border-radius: 8px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; }
 .btn-primary { --bs-btn-bg: #1E40AF; --bs-btn-border-color: #1E40AF; --bs-btn-hover-bg: #1a3799; --bs-btn-hover-border-color: #1a3799; }
 .btn-outline-primary { --bs-btn-color: #1E40AF; --bs-btn-border-color: #1E40AF; --bs-btn-hover-bg: #1E40AF; border-width: 2px; }
@@ -27,7 +26,8 @@ h1, h2, h3, h4, h5 { font-weight: 600; color: #1E3A8A; }
 .status-completed { background: #DCFCE7; color: #166534; }
 .status-disputed { background: #FFEDD5; color: #9A3412; }
 .status-declined, .status-cancelled, .status-expired { background: #FEE2E2; color: #991B1B; }
-.avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--cm-muted); display: grid; place-items: center; font: 600 1.1rem Poppins; }
+.avatar-wrap { --s: 40px; width: var(--s); height: var(--s); border-radius: 50%; overflow: hidden; display: inline-grid; place-items: center; flex-shrink: 0; background: #DBEAFE; color: #1E40AF; font-family: Poppins, sans-serif; font-weight: 600; font-size: calc(var(--s) * .38); line-height: 1; vertical-align: middle; }
+.avatar-wrap img { width: 100%; height: 100%; object-fit: cover; }
 .cat-tile { text-align: center; padding: 1.5rem 1rem; text-decoration: none; color: inherit; transition: border-color .15s; }
 .cat-tile:hover { border-color: #1E40AF; }
 .htmx-request .results { opacity: .5; transition: opacity .15s; }
@@ -59,11 +59,34 @@ main > :nth-child(n+7), .row > :nth-child(n+7) { animation-delay: .3s; }
 .btn:not(:disabled):active { transform: scale(.97); }
 a.card, .cat-tile { transition: transform .2s ease, border-color .2s ease; }
 a.card:hover, .cat-tile:hover { transform: translateY(-3px); border-color: #1E40AF; }
-.navbar a.fw-semibold { position: relative; white-space: nowrap; }
-.navbar a.fw-semibold::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: currentColor; transform: scaleX(0); transition: transform .25s ease; }
-.navbar a.fw-semibold:hover::after { transform: scaleX(1); }
-.navbar-brand img { transition: transform .4s ease; }
-.navbar-brand:hover img { transform: rotate(-10deg) scale(1.1); }
-.navbar .badge { animation: cm-pop .5s ease-out; }
+/* Top bar: logo and search on the left, icon tabs in the middle, alerts and account on the right. Tabs drop to a second row on phones. */
+.cm-nav { position: sticky; top: 0; z-index: 1030; background: #fff; border-bottom: 1px solid var(--bs-border-color); display: grid; grid-template-columns: 1fr auto; grid-template-areas: "left right" "tabs tabs"; align-items: center; column-gap: 8px; padding: 6px 12px 0; }
+.cm-left { grid-area: left; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.cm-tabs { grid-area: tabs; display: flex; justify-content: space-around; }
+.cm-right { grid-area: right; display: flex; align-items: center; gap: 8px; }
+@media (min-width: 768px) { .cm-nav { grid-template-columns: 1fr auto 1fr; grid-template-areas: "left tabs right"; padding: 0 16px; } .cm-tabs { gap: 4px; } .cm-tab { flex: none; width: 76px; } .cm-right { justify-content: flex-end; } }
+.cm-logo img { display: block; transition: transform .4s ease; }
+.cm-logo:hover img { transform: rotate(-10deg) scale(1.1); }
+.cm-search { position: relative; flex: 1; max-width: 260px; min-width: 0; }
+.cm-search .bi { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #64748B; pointer-events: none; }
+.cm-search input { width: 100%; height: 40px; border: 0; border-radius: 999px; background: var(--cm-muted); padding: 0 14px 0 38px; }
+.cm-tab { position: relative; flex: 1 1 0; max-width: 76px; height: 52px; display: grid; place-items: center; color: #64748B; font-size: 1.45rem; border-radius: 8px; text-decoration: none; transition: background-color .15s, color .15s; }
+.cm-tab:hover { background: var(--cm-muted); color: #1E40AF; }
+.cm-tab.on { color: #1E40AF; }
+.cm-tab.on::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: #1E40AF; }
+.cm-circle { position: relative; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--cm-muted); color: #1E293B; display: grid; place-items: center; font-size: 1.15rem; text-decoration: none; transition: background-color .15s; }
+.cm-circle:hover { background: #DBEAFE; }
+.cm-me { background: none; }
+.cm-dot { position: absolute; top: 2px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #DC2626; color: #fff; font: 600 .7rem/18px Inter, sans-serif; text-align: center; animation: cm-pop .5s ease-out; }
+.cm-tab .cm-dot { right: 10px; }
+.cm-menu { width: 320px; max-width: calc(100vw - 24px); padding: 8px; border-radius: 12px; }
+.cm-menu-me { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 8px; color: inherit; text-decoration: none; }
+.cm-menu-me:hover, .cm-menu .dropdown-item:hover { background: var(--cm-muted); }
+.cm-menu .dropdown-item { display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 8px; font-weight: 500; }
+.cm-menu .dropdown-item .bi { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--cm-muted); font-size: 1.1rem; }
 /* Loading bar, switched on by the script in base.html. */
 html.cm-loading::before { content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 3px; background: var(--cm-accent); transform-origin: left; z-index: 2000; animation: cm-load 8s cubic-bezier(.1, .7, .2, 1) forwards; }
+/* Icon buttons: a 44px touch target even with no text; the label lives in title and aria-label. */
+.btn { min-width: 44px; }
+.btn .bi { font-size: 1.2rem; line-height: 1; }
+.btn-sm { min-width: 36px; }

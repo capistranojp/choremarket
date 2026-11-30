@@ -7,9 +7,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="{% static 'img/logo.svg' %}">
   <link href="{% static 'css/app.css' %}" rel="stylesheet">
   <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
   <script>
     // A thin bar runs across the top while a page loads (the free host can take a minute to wake up).
     document.addEventListener("htmx:beforeRequest", function (e) { if (e.detail.requestConfig && e.detail.requestConfig.boosted) document.documentElement.classList.add("cm-loading"); });
@@ -19,18 +21,28 @@
 </head>
 <body hx-boost="true">
 {% if user.is_authenticated %}<meta name="csrf-token" content="{{ csrf_token }}"><script src="{% static 'js/native.js' %}"></script>{% endif %}
-<nav class="navbar navbar-expand-md px-3 px-md-5" style="min-height:72px">
-  <a class="navbar-brand fw-bold text-primary d-flex align-items-center gap-2" href="{% url 'home' %}"><img src="{% static 'img/logo.svg' %}" alt="" width="32" height="32">{{ SITE_NAME }}</a>
-  <div class="ms-md-3 d-flex flex-wrap column-gap-3 column-gap-md-4 row-gap-1 flex-grow-1 order-3 order-md-0 w-100 w-md-auto py-2 py-md-0">
-    <a class="text-decoration-none fw-semibold" href="{% url 'search' %}">Browse services</a>
-    {% if user.is_provider %}<a class="text-decoration-none fw-semibold" href="{% url 'my_services' %}">My services</a>{% endif %}{% if user.is_staff %}<a class="text-decoration-none fw-semibold" href="{% url 'admin_dashboard' %}">Admin</a>{% endif %}{% if user.is_authenticated %}<a class="text-decoration-none fw-semibold" href="{% url 'bookings:mine' %}">My bookings</a><a class="text-decoration-none fw-semibold" href="{% url 'bookings:posts' %}">{% if user.is_provider %}Jobs near you{% else %}Job posts{% endif %}</a><a class="text-decoration-none fw-semibold" href="{% url 'chat:inbox' %}">Messages{% if unread_chat %}<span class="badge text-bg-danger ms-1" aria-label="{{ unread_chat }} unread">{{ unread_chat }}</span>{% endif %}</a><a class="text-decoration-none fw-semibold" href="{% url 'payments:wallet' %}">Payments</a>{% endif %}
+<nav class="cm-nav" aria-label="Main">
+  <div class="cm-left">
+    <a class="cm-logo" href="{% url 'home' %}" title="Home" aria-label="{{ SITE_NAME }} home"><img src="{% static 'img/logo.svg' %}" alt="" width="40" height="40"></a>
+    <form class="cm-search" action="{% url 'search' %}" role="search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" name="q" placeholder="Search services" aria-label="Search services" autocomplete="off"></form>
   </div>
-  <div class="d-flex flex-wrap gap-2 ms-auto">
+  <div class="cm-tabs">{% for t in nav_tabs %}<a class="cm-tab{% if t.on %} on{% endif %}" href="{{ t.url }}" title="{{ t.label }}" aria-label="{{ t.label }}{% if t.badge %}, {{ t.badge }} unread{% endif %}"{% if t.on %} aria-current="page"{% endif %}><i class="bi bi-{{ t.icon }}" aria-hidden="true"></i>{% if t.badge %}<span class="cm-dot" aria-hidden="true">{{ t.badge }}</span>{% endif %}</a>{% endfor %}</div>
+  <div class="cm-right">
     {% if user.is_authenticated %}
-      <a class="btn btn-outline-primary position-relative" href="{% url 'notifications:inbox' %}" aria-label="Notifications{% if unread_count %}, {{ unread_count }} unread{% endif %}">Alerts{% if unread_count %}<span class="badge text-bg-danger ms-1">{{ unread_count }}</span>{% endif %}</a><a class="btn btn-outline-primary" href="{% url 'profile' %}" hx-boost="false">Profile</a><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-outline-primary">Log out</button></form>
+      <a class="cm-circle" href="{% url 'notifications:inbox' %}" title="Alerts" aria-label="Alerts{% if unread_count %}, {{ unread_count }} unread{% endif %}"><i class="bi bi-bell" aria-hidden="true"></i>{% if unread_count %}<span class="cm-dot" aria-hidden="true">{{ unread_count }}</span>{% endif %}</a>
+      <div class="dropdown">
+        <button class="cm-circle cm-me" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Your account" aria-label="Your account menu">{% include "_avatar.html" with u=user size=40 %}</button>
+        <div class="dropdown-menu dropdown-menu-end cm-menu">
+          <a class="cm-menu-me" href="{% url 'profile' %}" hx-boost="false">{% include "_avatar.html" with u=user size=48 %}<span><strong>{{ user.get_full_name|default:user.username }}</strong><small class="d-block text-muted">View and edit your profile</small></span></a>
+          <div class="dropdown-divider"></div>
+          <a class="dropdown-item" href="{% url 'profile' %}" hx-boost="false"><i class="bi bi-gear" aria-hidden="true"></i>Profile and settings</a>
+          <a class="dropdown-item" href="{% url 'my_data' %}"><i class="bi bi-shield-lock" aria-hidden="true"></i>My data and privacy</a>
+          <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="dropdown-item"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Log out</button></form>
+        </div>
+      </div>
     {% else %}
-      <a class="btn btn-outline-primary" href="{% url 'login' %}">Log in</a>
-      <a class="btn btn-primary" href="{% url 'signup' %}">Sign up</a>
+      <a class="btn btn-outline-primary" href="{% url 'login' %}" title="Log in" aria-label="Log in"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i></a>
+      <a class="btn btn-primary" href="{% url 'signup' %}" title="Sign up" aria-label="Sign up"><i class="bi bi-person-plus" aria-hidden="true"></i></a>
     {% endif %}
   </div>
 </nav>

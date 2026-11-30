@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
@@ -33,6 +34,13 @@ def home(request):
     })
 
 
+def provider(request, pk):
+    """A provider's public page: picture, short bio and everything they offer."""
+    person = get_object_or_404(get_user_model().objects.select_related("provider_profile"), pk=pk, role="provider", is_active=True, provider_profile__approved=True)
+    stats = Review.objects.filter(booking__provider=person).aggregate(rating=Avg("rating"), reviews=Count("id"))
+    return render(request, "catalog/provider.html", {"p": person, "services": listed_services().filter(provider=person), **stats})
+
+
 def _number(value, low, high):
     try:
         number = float(value)
@@ -65,8 +73,8 @@ def search(request):
             services.sort(key=lambda s: (s.distance_km is None, s.distance_km))
     page, query = paginate(request, services)
     ctx = {"services": page, "query": query, "categories": Category.objects.filter(custom=False), "g": g, "located": lat is not None and lng is not None, "radii": ["1", "3", "5", "10", "25"]}
-    # HTMX swaps just the results list when filters change.
-    template = "catalog/_results.html" if request.headers.get("HX-Request") else "catalog/search.html"
+    # HTMX swaps just the results list when filters change. Boosted links also send HX-Request, so go by the target, or the nav link would load a bare list.
+    template = "catalog/_results.html" if request.headers.get("HX-Target") == "results" else "catalog/search.html"
     return render(request, template, ctx)
 
 
