@@ -29,7 +29,7 @@ from notifications.service import notify
 
 from . import audit, emailcheck, phone, privacy, throttle, twofa
 from .forms import ProfileForm, SignupForm
-from .models import AuditEntry, ProviderProfile, StaffDevice, User
+from .models import AuditEntry, ProfilePost, ProviderProfile, StaffDevice, User
 
 
 TOO_MANY = "Too many attempts. Please wait a while and try again."
@@ -219,7 +219,8 @@ def admin_dashboard(request):
     repeat_blocked = (AuditEntry.objects.filter(action="post.blocked", created__gte=timezone.now() - timedelta(days=7), actor__isnull=False)
                       .values("actor", "actor__username").annotate(n=Count("pk")).filter(n__gte=3).order_by("-n"))
     payouts = Payout.objects.filter(status="requested").select_related("provider").order_by("created")
-    return render(request, "accounts/admin_dashboard.html", {"payouts": payouts, "repeat_blocked": repeat_blocked, "safety": safety, "review_posts": JobPost.objects.filter(status=JobPost.Status.REVIEW).select_related("client", "category").order_by("created"), "repeat": repeat, "disputes": Dispute.objects.filter(outcome="").select_related("booking", "opened_by"), "pending": pending, "stats": stats, "categories": [(c, round(100 * c.n / top)) for c in categories]})
+    reported = ProfilePost.objects.filter(reports__isnull=False).distinct().select_related("user").prefetch_related("reports__reporter")
+    return render(request, "accounts/admin_dashboard.html", {"reported_posts": reported, "pictures": User.objects.exclude(avatar="").filter(avatar_approved=False, is_active=True).order_by("date_joined"), "payouts": payouts, "repeat_blocked": repeat_blocked, "safety": safety, "review_posts": JobPost.objects.filter(status=JobPost.Status.REVIEW).select_related("client", "category").order_by("created"), "repeat": repeat, "disputes": Dispute.objects.filter(outcome="").select_related("booking", "opened_by"), "pending": pending, "stats": stats, "categories": [(c, round(100 * c.n / top)) for c in categories]})
 
 
 @staff_member_required
@@ -343,6 +344,26 @@ def user_status(request, pk, action):
         audit.log(request.user, f"user.{action}", f"User {person.username}", reason)
         messages.success(request, f"{person.username} {action}ed.")
     return redirect(request.POST.get("next") if url_has_allowed_host_and_scheme(request.POST.get("next", ""), {request.get_host()}) else "users")
+
+
+@staff_member_required
+@require_POST
+def review_picture(request, pk, decision):
+    """Approve a new profile picture, or reject it. Reject also removes an already approved picture (from the Users page)."""
+    if decision not in ("approve", "reject"):
+        raise Http404
+    person = get_object_or_404(User, pk=pk)
+    if person.avatar:
+        with transaction.atomic():
+            if decision == "approve":
+                person.avatar_approved = True
+            else:
+                person.avatar.delete(save=False)
+                person.avatar_approved = False
+            person.save(update_fields=["avatar", "avatar_approved"])
+            audit.log(request.user, f"picture.{decision}", f"User {person.username}")
+        notify(person, "Your profile picture was approved." if decision == "approve" else "Your profile picture was removed because it doesn't meet our rules. You can upload a different one.", reverse("profile"))
+    return redirect(request.POST.get("next") if url_has_allowed_host_and_scheme(request.POST.get("next", ""), {request.get_host()}) else "admin_dashboard")
 
 
 @staff_member_required

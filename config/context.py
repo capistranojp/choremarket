@@ -15,14 +15,14 @@ def site(request):
 
 
 def _tabs(user, unread_chat, view):
-    """The icon tabs in the top bar: (view name, icon, label, other views that light it up)."""
-    tabs = [("search", "shop", "Browse services", ("detail", "provider"))]
+    """Sidebar links: (view name, icon, label, other views that light it up). The first four marked "bottom" also sit in the phone's bottom bar."""
+    tabs = [("search", "shop", "Browse services", ("detail", "provider"), True)]
     if user.is_authenticated:
         if user.is_provider:
-            tabs += [("my_services", "tools", "My services", ("service_new", "service_edit")), ("bookings:posts", "geo-alt", "Jobs near you", ("bookings:post_new",)), ("bookings:jobs", "briefcase", "All jobs", ())]
+            tabs += [("bookings:posts", "geo-alt", "Jobs near you", ("bookings:post_new",), True), ("bookings:jobs", "briefcase", "All jobs", (), False), ("my_services", "tools", "My services", ("service_new", "service_edit"), False), ("calendar", "calendar3", "My calendar", (), False)]
         else:
-            tabs.append(("bookings:posts", "megaphone", "Job posts", ("bookings:post_new",)))
-        tabs += [("bookings:mine", "calendar-check", "My bookings", ()), ("chat:inbox", "chat-dots", "Messages", ("chat:thread",)), ("payments:wallet", "wallet2", "Payments", ())]
+            tabs.append(("bookings:posts", "megaphone", "Job posts", ("bookings:post_new",), True))
+        tabs += [("bookings:mine", "calendar-check", "My bookings", ("bookings:receipt",), True), ("chat:inbox", "chat-dots", "Messages", ("chat:thread", "chat:direct"), True), ("payments:wallet", "wallet2", "Payments", (), False)]
         if user.is_staff:
-            tabs.append(("admin_dashboard", "shield-check", "Admin", ("users", "audit_log")))
-    return [{"url": reverse(n), "icon": i, "label": label, "on": view == n or view in more, "badge": unread_chat if n == "chat:inbox" else 0} for n, i, label, more in tabs]
+            tabs.append(("admin_dashboard", "shield-check", "Admin", ("users", "audit_log"), False))
+    return [{"url": reverse(n), "icon": i, "label": label, "on": view == n or view in more, "badge": unread_chat if n == "chat:inbox" else 0, "key": "chat" if n == "chat:inbox" else "", "bottom": bottom, "short": label.replace("Browse services", "Browse").replace("Jobs near you", "Jobs").replace("My bookings", "Bookings")} for n, i, label, more, bottom in tabs]

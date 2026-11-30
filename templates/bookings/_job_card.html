@@ -1,4 +1,4 @@
-<div class="card p-3"><div class="d-flex justify-content-between align-items-start gap-3">
+<div class="card p-3 h-100"><div class="d-flex justify-content-between align-items-start gap-3">
   <div><h2 class="h5">{{ p.title }}</h2>
     <p class="mb-1 text-muted">{{ p.category }} · {{ p.start|date:"D, j M Y · g:i A" }} · {{ p.duration_minutes }} min{% if p.distance is not None %} · about {{ p.distance|floatformat:0 }} km away{% endif %}</p>
     <p class="mb-2">{{ p.description|truncatechars:240 }}</p>

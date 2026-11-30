@@ -14,6 +14,7 @@ urlpatterns = [
     path("photos/<int:pk>/file/", photos.photo_file, name="photo_file"),
     path("<int:pk>/safety/", safety.report, name="safety"),
     path("<int:pk>/photos/", photos.photos, name="photos"),
+    path("<int:pk>/receipt/", views.receipt, name="receipt"),
     path("<int:pk>/verify/", views.verify, name="verify"),
     path("<int:pk>/review/", views.review, name="review"),
     path("<int:pk>/dispute/", views.open_dispute, name="dispute"),

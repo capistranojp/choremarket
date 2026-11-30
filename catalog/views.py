@@ -37,8 +37,9 @@ def home(request):
 def provider(request, pk):
     """A provider's public page: picture, short bio and everything they offer."""
     person = get_object_or_404(get_user_model().objects.select_related("provider_profile"), pk=pk, role="provider", is_active=True, provider_profile__approved=True)
-    stats = Review.objects.filter(booking__provider=person).aggregate(rating=Avg("rating"), reviews=Count("id"))
-    return render(request, "catalog/provider.html", {"p": person, "services": listed_services().filter(provider=person), **stats})
+    from accounts import profile_page  # imported here: profile_page uses listed_services from this module
+
+    return profile_page.show(request, person)
 
 
 def _number(value, low, high):

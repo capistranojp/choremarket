@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Receipt {{ b.reference }} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="col-lg-6 mx-auto card p-4 receipt">
+  <div class="d-flex justify-content-between align-items-start gap-3 mb-3"><div><h1 class="h3 mb-1">Receipt</h1><p class="text-muted mb-0">{{ SITE_NAME }}</p></div>
+    <span class="badge-status status-completed">Paid</span></div>
+  <p class="mb-1 text-muted small">Reference number</p>
+  <p class="h4 mb-3" style="letter-spacing:.04em">{{ b.reference }}</p>
+  <dl class="row mb-3 small">
+    <dt class="col-5 text-muted fw-normal">Date of job</dt><dd class="col-7">{{ b.start|date:"D, j M Y · g:i A" }}</dd>
+    <dt class="col-5 text-muted fw-normal">Service</dt><dd class="col-7">{{ b.title }}{% if b.package %} · {{ b.package.name }}{% endif %}</dd>
+    <dt class="col-5 text-muted fw-normal">Client</dt><dd class="col-7">{{ b.client.get_full_name|default:b.client.username }}</dd>
+    <dt class="col-5 text-muted fw-normal">Service provider</dt><dd class="col-7">{{ b.provider.get_full_name|default:b.provider.username }}</dd>
+  </dl>
+  <table class="table table-sm mb-3"><tbody>
+    <tr><td>Price held from the client</td><td class="text-end">₱{{ b.price|floatformat:2 }}</td></tr>
+    {% if refunded %}<tr><td>Returned to the client after a dispute</td><td class="text-end">−₱{{ refunded|floatformat:2 }}</td></tr>{% endif %}
+    {% if fee %}<tr><td>Platform fee</td><td class="text-end">−₱{{ fee|floatformat:2 }}</td></tr>{% endif %}
+    <tr class="fw-semibold"><td>Paid to the provider</td><td class="text-end">₱{{ provider_gets|floatformat:2 }}</td></tr></tbody></table>
+  <p class="text-muted small mb-3">Keep this number if you need to contact us about this job.</p>
+  <button class="btn btn-outline-primary align-self-start d-print-none" type="button" onclick="window.print()" title="Print" aria-label="Print"><i class="bi bi-printer" aria-hidden="true"></i></button>
+</div>
+{% endblock %}

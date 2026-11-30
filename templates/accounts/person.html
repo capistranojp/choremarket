@@ -1,0 +1,52 @@
+{% extends "base.html" %}{% load humanize %}
+{% block title %}{{ p.get_full_name|default:p.username }} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="row g-3 align-items-start">
+  <div class="col-lg-4"><div class="card p-4 text-center">
+    <div class="mx-auto mb-3">{% include "_avatar.html" with u=p size=112 %}</div>
+    <h1 class="h4 mb-1">{{ p.get_full_name|default:p.username }}{% include "_verified.html" %}</h1>
+    <p class="text-muted small mb-2">{% if p.is_provider %}Service provider{% else %}Client{% endif %}</p>
+    <p class="mb-3">{% if p.is_provider %}{% if stats.rating %}<span class="fs-5"><i class="bi bi-star-fill text-warning" aria-hidden="true"></i> {{ stats.rating|floatformat:1 }}</span> <span class="text-muted">({{ stats.n }} review{{ stats.n|pluralize }})</span>{% else %}<span class="text-muted">No reviews yet</span>{% endif %}
+      {% with r=p.provider_reliability %}{% if r is not None %}<br><span class="badge text-bg-light border mt-1">{{ r }}% of jobs completed</span>{% endif %}{% endwith %}
+      {% else %}{% with r=p.reliability %}{% if r is None %}<span class="badge text-bg-light border">New client</span>{% else %}<span class="badge text-bg-light border">Reliability {{ r }}%</span>{% endif %}{% endwith %}{% endif %}</p>
+    <div class="d-flex justify-content-center gap-2 mb-3">
+      {% if own %}<a class="btn btn-primary" href="{% url 'profile' %}" hx-boost="false" title="Edit my details" aria-label="Edit my details"><i class="bi bi-pencil" aria-hidden="true"></i><span class="ms-2">Edit</span></a>
+      {% elif user.is_authenticated %}<a class="btn btn-primary" href="{% url 'chat:direct' p.pk %}" title="Message" aria-label="Message {{ p.first_name|default:p.username }}"><i class="bi bi-chat-dots" aria-hidden="true"></i><span class="ms-2">Message</span></a>{% endif %}
+    </div>
+    <ul class="list-unstyled text-start small mb-0 cm-facts">
+      {% with place=p.base_location|default:p.provider_profile.city %}{% if place %}<li><i class="bi bi-geo-alt" aria-hidden="true"></i><span><span class="text-muted">Location base</span><br>{{ place }}</span></li>{% endif %}{% endwith %}
+      {% if p.education %}<li><i class="bi bi-mortarboard" aria-hidden="true"></i><span><span class="text-muted">Education</span><br>{{ p.education }}</span></li>{% endif %}
+      {% if p.gender %}<li><i class="bi bi-person" aria-hidden="true"></i><span><span class="text-muted">Gender</span><br>{{ p.get_gender_display }}</span></li>{% endif %}
+      {% if p.age is not None %}<li><i class="bi bi-cake2" aria-hidden="true"></i><span><span class="text-muted">Age</span><br>{{ p.age }}</span></li>{% endif %}
+      <li><i class="bi bi-calendar-heart" aria-hidden="true"></i><span><span class="text-muted">Account age</span><br>{{ p.date_joined|timesince }} <span class="text-muted">(since {{ p.date_joined|date:"M Y" }})</span></span></li>
+    </ul>
+  </div></div>
+  <div class="col-lg-8"><div class="row g-3">
+    {% if p.is_provider and p.provider_profile.bio %}<div class="col-12"><div class="card p-4"><h2 class="h5">About</h2><p class="mb-0">{{ p.provider_profile.bio|linebreaksbr }}</p></div></div>{% endif %}
+    {% if post or post_form %}<div class="col-12"><div class="card overflow-hidden">
+      {% if post %}<img class="cm-post-img" src="{{ post.image.url }}" alt="Picture posted by {{ p.first_name|default:p.username }}">
+      <div class="p-3 d-flex justify-content-between align-items-start gap-3"><div><p class="mb-1">{{ post.caption|default:"" }}</p><small class="text-muted">Posted {{ post.created|naturaltime }}</small></div>
+        {% if not own and user.is_authenticated %}{% if reported %}<span class="small text-muted text-nowrap"><i class="bi bi-flag-fill" aria-hidden="true"></i> Reported</span>{% else %}
+        <form class="d-flex gap-2" method="post" action="{% url 'post_report' post.pk %}">{% csrf_token %}<input class="form-control form-control-sm" name="reason" maxlength="200" placeholder="What is wrong? (optional)" aria-label="Reason for the report"><button class="btn btn-sm btn-outline-danger" title="Report this post" aria-label="Report this post"><i class="bi bi-flag" aria-hidden="true"></i></button></form>{% endif %}{% endif %}</div>{% endif %}
+      {% if post_form %}<form class="p-3 {% if post %}border-top{% endif %}" method="post" action="{% url 'post_save' %}" enctype="multipart/form-data" hx-boost="false">{% csrf_token %}
+        <p class="small text-muted mb-2">{% if post %}Change the caption or pick a new picture.{% else %}Share one picture with a short description. Anyone who sees it can report it.{% endif %}</p>
+        <div class="d-flex flex-wrap gap-2"><input class="form-control" style="max-width:18rem" type="file" name="image" accept="image/png,image/jpeg" aria-label="Picture"{% if not post %} required{% endif %}><input class="form-control flex-grow-1" name="caption" maxlength="300" placeholder="Say something about it" aria-label="Description" value="{{ post.caption }}">
+          <button class="btn btn-primary" title="{% if post %}Save changes{% else %}Post{% endif %}" aria-label="{% if post %}Save changes{% else %}Post{% endif %}"><i class="bi bi-{% if post %}floppy{% else %}send{% endif %}" aria-hidden="true"></i></button>
+          {% if post %}<button class="btn btn-outline-danger" formaction="{% url 'post_delete' %}" formnovalidate title="Remove post" aria-label="Remove post"><i class="bi bi-trash" aria-hidden="true"></i></button>{% endif %}</div></form>{% endif %}
+    </div></div>{% endif %}
+    <div class="col-12"><div class="card p-4"><h2 class="h5 mb-3">Latest jobs</h2>
+      {% for b in jobs %}<div class="d-flex justify-content-between align-items-start gap-3 py-2 {% if not forloop.first %}border-top{% endif %}"><div><strong>{{ b.title }}</strong><div class="small text-muted">{{ b.start|date:"j M Y" }}</div>
+        {% if b.review %}<div class="small">{% if b.review.rating <= 2 %}<i class="bi bi-hand-thumbs-down text-danger" aria-hidden="true"></i>{% endif %}{% with n=b.review.rating %}{% for i in "12345" %}<i class="bi bi-star{% if forloop.counter <= n %}-fill text-warning{% endif %}" aria-hidden="true"></i>{% endfor %}{% endwith %}<span class="visually-hidden">{{ b.review.rating }} out of 5</span>{% if b.review.comment %} “{{ b.review.comment|truncatechars:140 }}”{% endif %}</div>{% endif %}</div>
+        <div class="text-end">{% if b.dispute and b.dispute.outcome %}<span class="badge-status status-disputed" title="This job went to a dispute">Dispute · {{ b.dispute.get_outcome_display }}</span>{% else %}<span class="badge-status status-completed">Done</span>{% endif %}</div></div>
+      {% empty %}<p class="text-muted mb-0">No finished jobs yet.</p>{% endfor %}</div></div>
+    <div class="col-12"><div class="card p-4"><h2 class="h5 mb-3">Reviews {% if not p.is_provider %}<small class="text-muted fw-normal">written by {{ p.first_name|default:p.username }}</small>{% endif %}</h2>
+      {% for r in recent_reviews %}<div class="py-2 {% if not forloop.first %}border-top{% endif %}"><div>{% with n=r.rating %}{% for i in "12345" %}<i class="bi bi-star{% if forloop.counter <= n %}-fill text-warning{% endif %}" aria-hidden="true"></i>{% endfor %}{% endwith %}<span class="visually-hidden">{{ r.rating }} out of 5</span> <small class="text-muted ms-1">{% if p.is_provider %}{{ r.booking.client.first_name|default:"A client" }}{% else %}for {{ r.booking.provider.first_name|default:r.booking.provider.username }}{% endif %} · {{ r.created|date:"j M Y" }}</small></div>{% if r.comment %}<p class="mb-0 small">{{ r.comment }}</p>{% endif %}</div>
+      {% empty %}<p class="text-muted mb-0">No reviews yet.</p>{% endfor %}</div></div>
+    {% if p.is_provider %}
+    <div class="col-12"><div class="card p-4"><div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h5 mb-0">Availability</h2>{% if own %}<a class="btn btn-outline-primary btn-sm" href="{% url 'calendar' %}" title="Edit my calendar" aria-label="Edit my calendar"><i class="bi bi-pencil-square" aria-hidden="true"></i></a>{% endif %}</div>
+      {% include "_calendar.html" with days=cal %}{% if not cal_ok %}<p class="small text-muted mt-2 mb-0">This provider has not updated this week's calendar yet.</p>{% endif %}</div></div>
+    <div class="col-12"><h2 class="h5">Services</h2><div class="row g-3">{% for s in services %}<div class="col-md-6">{% include "catalog/_card.html" %}</div>{% empty %}<p class="text-muted">Nothing listed right now.</p>{% endfor %}</div></div>
+    {% endif %}
+  </div></div>
+</div>
+{% endblock %}

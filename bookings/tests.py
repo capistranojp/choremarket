@@ -55,6 +55,14 @@ def with_id(profile):
     profile.id_photo.save("id.png", ContentFile(png_bytes()), save=True)
 
 
+def add_photos(b):
+    """The three photos a provider must add before a job can be finished."""
+    from bookings.models import JobPhoto
+
+    for kind in ("before", "after", "evidence"):
+        JobPhoto.objects.get_or_create(booking=b, uploaded_by=b.provider, kind=kind, defaults={"image": f"{kind}.jpg"})
+
+
 @override_settings(PRIVATE_ROOT=PRIVATE_TMP, PLATFORM_FEE_PERCENT="0")  # most tests are about other things; FeeAndPayoutTests turns the fee on
 class Base(TestCase):
     def setUp(self):
@@ -144,7 +152,7 @@ class PaymentTests(Base):
     def act(self, user, action):
         b = Booking.objects.get()
         self.client.force_login(user)
-        self.client.post(reverse("bookings:act", args=[b.pk, action]))
+        self.client.post(reverse("bookings:act", args=[b.pk, action]), {"reason": "Not available then"})
         return Booking.objects.get()
 
     def test_low_balance_blocks_request(self):
@@ -174,6 +182,7 @@ class PaymentTests(Base):
         self.act(self.provider, "start")
         b = Booking.objects.get()
         self.client.force_login(self.provider)
+        add_photos(b)
         self.client.post(reverse("bookings:verify", args=[b.pk]), {"code": b.code})
         self.assertEqual(Booking.objects.get().status, "completed")
         self.assertEqual(balance(self.provider), 300)
@@ -498,7 +507,7 @@ class NotificationTests(Base):
 
     def act(self, user, b, action):
         self.client.force_login(user)
-        self.client.post(reverse("bookings:act", args=[b.pk, action]))
+        self.client.post(reverse("bookings:act", args=[b.pk, action]), {"reason": "Not available then"})
 
     def test_request_tells_the_provider_by_alert_and_email(self):
         self.request_booking()
@@ -513,6 +522,7 @@ class NotificationTests(Base):
         self.act(self.provider, b, "start")
         b.refresh_from_db()
         self.client.force_login(self.provider)
+        add_photos(b)
         self.client.post(reverse("bookings:verify", args=[b.pk]), {"code": b.code})
         self.assertEqual(len(self.client_user.notifications.all()), 3)  # accepted, started, finished
         self.assertIn("ana finished Laundry. Your payment was released.", self.texts(self.client_user))
@@ -520,7 +530,7 @@ class NotificationTests(Base):
     def test_decline_and_cancel(self):
         b = self.request_booking()
         self.act(self.provider, b, "decline")
-        self.assertIn("ana declined your booking for Laundry. Your payment was returned.", self.texts(self.client_user))
+        self.assertIn("ana declined your booking for Laundry. Your payment was returned. Reason: Not available then", self.texts(self.client_user))
 
     def test_chat_burst_makes_one_alert(self):
         b = self.book(status=Booking.Status.CONFIRMED)
@@ -530,7 +540,7 @@ class NotificationTests(Base):
         self.assertEqual(self.provider.notifications.count(), 1)
         self.assertEqual(len(mail.outbox), 1)
         self.client.force_login(self.provider)
-        self.client.get(reverse("notifications:inbox"))  # reading clears it, so the next message alerts again
+        self.client.post(reverse("notifications:read"))  # closing the pop-up clears it, so the next message alerts again
         self.client.force_login(self.client_user)
         self.client.post(reverse("chat:thread", args=[b.pk]), {"body": "again"})
         self.assertEqual(self.provider.notifications.count(), 2)
@@ -548,15 +558,17 @@ class NotificationTests(Base):
         self.assertIn("refunded to the client", self.texts(self.client_user)[0])
         self.assertIn("refunded to the client", self.texts(self.provider)[0])
 
-    def test_inbox_marks_read_and_shows_only_my_alerts(self):
+    def test_popup_lists_only_my_alerts_and_closing_marks_read(self):
         self.request_booking()
         self.client.force_login(self.provider)
         self.assertEqual(self.client.get(reverse("bookings:mine")).context["unread_count"], 1)
-        r = self.client.get(reverse("notifications:inbox"))
-        self.assertContains(r, "New booking request")
+        self.assertContains(self.client.get(reverse("notifications:panel")), "New booking request")
+        self.assertEqual(self.client.get(reverse("bookings:mine")).context["unread_count"], 1)  # looking is not reading
+        self.assertEqual(self.client.get(reverse("notifications:live")).json(), {"notifications": 1, "chat": 0})
+        self.client.post(reverse("notifications:read"))
         self.assertEqual(self.client.get(reverse("bookings:mine")).context["unread_count"], 0)
         self.client.force_login(self.other)
-        self.assertNotContains(self.client.get(reverse("notifications:inbox")), "New booking request")
+        self.assertNotContains(self.client.get(reverse("notifications:panel")), "New booking request")
 
     def test_expiry_tells_the_client(self):
         from django.core.management import call_command
@@ -568,7 +580,8 @@ class NotificationTests(Base):
 
     def test_login_required(self):
         self.client.logout()
-        self.assertEqual(self.client.get(reverse("notifications:inbox")).status_code, 302)
+        self.assertEqual(self.client.get(reverse("notifications:panel")).status_code, 302)
+        self.assertEqual(self.client.get(reverse("notifications:live")).status_code, 302)
 
 
 class RenameTests(Base):
@@ -731,20 +744,9 @@ class ListPaginationTests(Base):
         self.assertEqual(r.context["balance"], 250)
         self.assertEqual(len(self.client.get(reverse("payments:wallet"), {"page": 2}).context["entries"]), 5)
 
-    def test_notifications_only_mark_the_shown_page_as_read(self):
-        from notifications.models import Notification
-
-        for i in range(25):
-            Notification.objects.create(user=self.client_user, text=f"n{i}")
-        self.client.force_login(self.client_user)
-        self.client.get(reverse("notifications:inbox"))
-        self.assertEqual(self.client_user.notifications.filter(read=False).count(), 5)
-        self.client.get(reverse("notifications:inbox"), {"page": 2})
-        self.assertEqual(self.client_user.notifications.filter(read=False).count(), 0)
-
     def test_bad_page_numbers_are_harmless_on_every_list(self):
         self.client.force_login(self.client_user)
-        for name in ("bookings:mine", "chat:inbox", "payments:wallet", "notifications:inbox"):
+        for name in ("bookings:mine", "chat:inbox", "payments:wallet"):
             for n in ("abc", "-1", "999"):
                 self.assertEqual(self.client.get(reverse(name), {"page": n}).status_code, 200, (name, n))
 
@@ -873,14 +875,14 @@ class ChatUnreadTests(Base):
         self.client.force_login(self.provider)
         r = self.client.get(reverse("chat:inbox"))
         self.assertEqual(sorted(b.unread for b, _ in r.context["threads"]), [1, 2])
-        self.assertContains(r, "2 new")
+        self.assertContains(r, "2 unread")
         self.assertEqual(r.context["unread_chat"], 3)
 
     def test_a_message_that_was_not_shown_stays_unread(self):
         from chat.views import _mark_read
 
         shown, later = self.say(self.client_user, "shown"), self.say(self.client_user, "arrived mid-request")
-        _mark_read(self.provider, self.b, [shown])
+        _mark_read(self.provider, reverse("chat:thread", args=[self.b.pk]), [shown])
         shown.refresh_from_db(), later.refresh_from_db()
         self.assertEqual((shown.read, later.read), (True, False))
 
@@ -922,6 +924,8 @@ class OtpTests(Base):
 
     def post(self, user, name, *args, **data):
         self.client.force_login(user)
+        if name == "verify":
+            add_photos(self.b)
         return self.client.post(reverse(f"bookings:{name}", args=[self.b.pk, *args]), data)
 
     def accept(self):
@@ -1107,6 +1111,7 @@ class JobPostTests(Base):
         # the whole booking life works without a package: chat, dispute form, and finishing with the code
         self.assertEqual(self.client.get(reverse("chat:thread", args=[b.pk])).status_code, 200)
         self.assertEqual(self.client.get(reverse("bookings:dispute", args=[b.pk])).status_code, 200)
+        add_photos(b)
         self.client.post(reverse("bookings:verify", args=[b.pk]), {"code": b.code})
         self.assertEqual((balance(self.provider), balance(self.client_user)), (400, 600))
 
@@ -1284,7 +1289,9 @@ class CodeThrottleTests(Base):
         self.client.force_login(self.provider)
         for job in jobs:
             for _ in range(4):  # under the per-job limit of 5, so no dispute opens
+                add_photos(job)
                 self.client.post(reverse("bookings:verify", args=[job.pk]), {"code": "000000"})
+        add_photos(jobs[0])
         right = self.client.post(reverse("bookings:verify", args=[jobs[0].pk]), {"code": "999999"})  # 16 wrong tries so far: now throttled
         jobs[0].refresh_from_db()
         self.assertEqual(jobs[0].status, "confirmed")
@@ -1417,7 +1424,7 @@ class CancellationFeeTests(Base):
     def test_declines_and_expiry_never_charge_a_fee(self):
         b = self.booked(10, Booking.Status.PENDING)
         self.client.force_login(self.provider)
-        self.client.post(reverse("bookings:act", args=[b.pk, "decline"]))
+        self.client.post(reverse("bookings:act", args=[b.pk, "decline"]), {"reason": "Fully booked"})
         self.assertEqual((balance(self.client_user), balance(self.provider)), (1000, 0))
 
     def test_the_page_shows_the_fee_before_the_client_cancels(self):
@@ -1529,6 +1536,7 @@ class FeeAndPayoutTests(Base):
 
     def finish(self):
         self.client.force_login(self.provider)
+        add_photos(self.b)
         self.client.post(reverse("bookings:verify", args=[self.b.pk]), {"code": "123456"})
 
     def test_provider_keeps_the_price_minus_the_fee_and_the_history_shows_both(self):
@@ -2091,3 +2099,128 @@ class StaffControlTests(Base):
         self.client.force_login(self.provider)
         r = self.client.post(reverse("service_new"), {"category": Category.objects.get(slug="laundry").pk, "title": "Crypto mining setup", "description": "x", "active": "on"})
         self.assertContains(r, "don&#x27;t allow")
+
+
+class NewRulesTests(Base):
+    """Decline reason, photo gate, receipts, calendar, open messaging, age limits, profile post."""
+
+    def setUp(self):
+        super().setUp()
+        ledger.topup(self.client_user, 1000)
+
+    def test_declining_needs_a_reason_and_the_client_sees_it(self):
+        b = self.book(status=Booking.Status.PENDING)
+        ledger.hold(b)
+        self.client.force_login(self.provider)
+        self.client.post(reverse("bookings:act", args=[b.pk, "decline"]))
+        b.refresh_from_db()
+        self.assertEqual(b.status, "pending")
+        self.client.post(reverse("bookings:act", args=[b.pk, "decline"]), {"reason": "Sick today"})
+        b.refresh_from_db()
+        self.assertEqual((b.status, b.decline_reason), ("declined", "Sick today"))
+        self.client.force_login(self.client_user)
+        self.assertContains(self.client.get(reverse("bookings:mine")), "Sick today")
+
+    def test_cannot_finish_without_before_after_and_evidence_photos(self):
+        b = self.book(status=Booking.Status.CONFIRMED, code="123456")
+        ledger.hold(b)
+        self.client.force_login(self.provider)
+        r = self.client.post(reverse("bookings:verify", args=[b.pk]), {"code": "123456"})
+        self.assertRedirects(r, reverse("bookings:photos", args=[b.pk]))
+        b.refresh_from_db()
+        self.assertEqual((b.status, b.code_attempts), ("confirmed", 0))  # a missing photo does not cost a try
+        add_photos(b)
+        self.client.post(reverse("bookings:verify", args=[b.pk]), {"code": "123456"})
+        b.refresh_from_db()
+        self.assertEqual(b.status, "completed")
+
+    def test_receipt_has_a_unique_reference_and_only_the_parties_can_open_it(self):
+        a = self.book(status=Booking.Status.COMPLETED)
+        b = self.book(start=self.t + timedelta(days=2), status=Booking.Status.COMPLETED)
+        self.assertNotEqual(a.reference, b.reference)
+        self.assertRegex(a.reference, r"^EH-\d{8}-\d{6}$")
+        self.client.force_login(self.client_user)
+        self.assertContains(self.client.get(reverse("bookings:receipt", args=[a.pk])), a.reference)
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.get(reverse("bookings:receipt", args=[a.pk])).status_code, 403)
+
+    def test_open_messaging_between_any_two_people(self):
+        self.client.force_login(self.client_user)
+        self.client.post(reverse("chat:direct", args=[self.other.pk]), {"body": "Hello there"})
+        self.client.force_login(self.other)
+        self.assertContains(self.client.get(reverse("chat:inbox")), "Hello there")
+        self.assertEqual(self.client.get(reverse("notifications:live")).json()["chat"], 1)
+        self.assertContains(self.client.get(reverse("chat:direct", args=[self.client_user.pk])), "Hello there")
+        self.assertEqual(self.client.get(reverse("notifications:live")).json()["chat"], 0)
+        self.assertEqual(self.client.get(reverse("chat:direct", args=[self.other.pk])).status_code, 404)  # not with yourself
+
+    def test_calendar_blocks_a_day_the_provider_marked_unavailable_and_shows_bookings(self):
+        from accounts.models import Availability
+        from accounts.schedule import days
+
+        Availability.objects.create(provider=self.provider, day=timezone.localtime(self.t).date(), free=False, reason="Rest day")
+        with self.assertRaises(Exception):
+            self.book()
+        day = days(self.provider, timezone.localdate(), 14)
+        self.assertEqual(len(day), 14)
+
+    def test_provider_must_give_a_reason_to_change_a_set_day(self):
+        from accounts.models import Availability
+
+        d = timezone.localdate() + timedelta(days=1)
+        Availability.objects.create(provider=self.provider, day=d, free=True)
+        self.client.force_login(self.provider)
+        self.client.post(reverse("calendar"), {f"day-{d}": "off", f"reason-{d}": ""})
+        self.assertTrue(Availability.objects.get(provider=self.provider, day=d).free)
+        self.client.post(reverse("calendar"), {f"day-{d}": "off", f"reason-{d}": "Family event"})
+        row = Availability.objects.get(provider=self.provider, day=d)
+        self.assertEqual((row.free, row.reason), (False, "Family event"))
+
+    def test_daily_reminder_once_per_day(self):
+        from accounts.schedule import remind_providers
+
+        self.assertEqual(remind_providers(), 1)
+        self.assertEqual(remind_providers(), 0)
+
+    def test_age_limits_at_signup(self):
+        self.client.logout()
+        base = {"username": "kid", "first_name": "K", "last_name": "K", "email": "k@example.com", "phone": "0918 555 1213", "password1": "Str0ng-pass-99", "password2": "Str0ng-pass-99"}
+        year = timezone.localdate().year
+        self.assertContains(self.client.post(reverse("signup"), {**base, "role": "provider", "birth_date": f"{year - 17}-01-01"}), "at least 18")
+        self.assertContains(self.client.post(reverse("signup"), {**base, "role": "client", "birth_date": f"{year - 12}-01-01"}), "at least 13")
+        self.assertEqual(self.client.post(reverse("signup"), {**base, "role": "client", "birth_date": f"{year - 13}-01-01"}).status_code, 302)
+
+    def test_profile_post_can_be_reported_and_staff_can_delete_it(self):
+        from accounts.models import ProfilePost
+        import io
+        from PIL import Image
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        buf = io.BytesIO()
+        Image.new("RGB", (40, 40), "red").save(buf, "PNG")
+        self.client.force_login(self.client_user)
+        self.client.post(reverse("post_save"), {"image": SimpleUploadedFile("a.png", buf.getvalue(), "image/png"), "caption": "My cat"})
+        post = ProfilePost.objects.get(user=self.client_user)
+        self.client.force_login(self.provider)
+        self.assertContains(self.client.get(reverse("person", args=[self.client_user.pk])), "My cat")
+        self.client.post(reverse("post_report", args=[post.pk]), {"reason": "rude"})
+        self.client.post(reverse("post_report", args=[post.pk]), {"reason": "rude"})
+        self.assertEqual(post.reports.count(), 1)
+        staff = User.objects.create_user("boss2", password="x", is_staff=True)
+        login_staff(self.client, staff)
+        self.assertContains(self.client.get(reverse("admin_dashboard")), "Reported profile posts")
+        self.client.post(reverse("post_review", args=[post.pk, "delete"]))
+        self.assertFalse(ProfilePost.objects.exists())
+
+    def test_safety_report_shows_the_booking_and_emergency_details_to_staff(self):
+        from bookings.models import SafetyReport
+
+        self.client_user.emergency_name, self.client_user.emergency_phone = "Mum", "+639170001111"
+        self.client_user.save()
+        b = self.book(status=Booking.Status.CONFIRMED)
+        SafetyReport.objects.create(booking=b, reporter=self.client_user, category=SafetyReport.Category.OTHER if hasattr(SafetyReport, "Category") else "other")
+        staff = User.objects.create_user("boss3", password="x", is_staff=True)
+        login_staff(self.client, staff)
+        page = self.client.get(reverse("admin_dashboard"))
+        for text in (b.address, "+639170001111", "Mum", "tel:911"):
+            self.assertContains(page, text)

@@ -1,8 +1,8 @@
 {% extends "base.html" %}{% load crispy_forms_tags %}
 {% block title %}Job photos · {{ SITE_NAME }}{% endblock %}
-{% block content %}<a class="small" href="{% url 'bookings:mine' %}">← My bookings</a>
-<h1 class="h3 my-2">Photos: {{ booking.title }}</h1>
+{% block content %}<h1 class="h3 my-2">Photos: {{ booking.title }}</h1>
 <p class="text-muted">Take a “before” photo when you start and an “after” photo when you finish. Only the client, the provider and our team can see them. They help us decide if there is ever a dispute.</p>
+{% if user == booking.provider and booking.missing_photos %}<div class="alert alert-info"><i class="bi bi-camera" aria-hidden="true"></i> To finish this job you still need to add: <strong>{{ booking.missing_photos|join:", " }}</strong>. A <em>before</em> photo, an <em>after</em> photo and an <em>evidence</em> photo (for example the receipt or the finished work up close).</div>{% elif user == booking.provider %}<div class="alert alert-success"><i class="bi bi-check-circle" aria-hidden="true"></i> Before, after and evidence photos are all in. You can finish the job with the client's code.</div>{% endif %}
 <div class="row g-3 mb-4">{% for p in photos %}<div class="col-6 col-md-3"><a href="{% url 'bookings:photo_file' p.pk %}" target="_blank" rel="noopener"><img class="img-fluid rounded border" src="{% url 'bookings:photo_file' p.pk %}" alt="{{ p.get_kind_display }} photo from {{ p.uploaded_by.username }}"></a><small class="text-muted">{{ p.get_kind_display }} · {{ p.uploaded_by.username }}</small></div>
 {% empty %}<p class="text-muted">No photos yet.</p>{% endfor %}</div>
 {% if can_add %}<div class="card p-4 col-md-6"><h2 class="h5">Add a photo</h2>

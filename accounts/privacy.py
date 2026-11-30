@@ -11,7 +11,7 @@ from catalog.models import Service
 from chat.models import Message
 from payments.models import balance
 
-from .models import ProviderProfile, StaffDevice
+from .models import ProfilePost, ProviderProfile, StaffDevice
 
 
 def name(user):
@@ -27,7 +27,11 @@ def export(user):
         "account": {
             "username": user.username, "name": user.get_full_name(), "email": user.email, "phone": user.phone, "phone_verified": user.phone_verified,
             "role": user.role, "joined": user.date_joined.isoformat(), "has_profile_picture": bool(user.avatar),
+            "birth_date": user.birth_date, "gender": user.gender, "education": user.education, "location_base": user.base_location,
+            "emergency_contact": [user.emergency_name, user.emergency_phone],
         },
+        "profile_post": [{"caption": p.caption, "posted": p.created} for p in ProfilePost.objects.filter(user=user)],
+        "calendar": [{"day": a.day, "free": a.free, "reason": a.reason} for a in user.availability.all()],
         "bookings_as_client": [
             {"id": b.pk, "job": b.title, "provider": name(b.provider), "start": b.start, "end": b.end, "price": b.price, "status": b.status,
              "address": b.address, "notes": b.notes} for b in as_client
@@ -39,7 +43,7 @@ def export(user):
             {"title": p.title, "category": p.category.name, "description": p.description, "start": p.start, "budget": p.budget, "address": p.address,
              "approximate_pin": [p.latitude, p.longitude], "status": p.status} for p in JobPost.objects.filter(client=user).select_related("category")
         ],
-        "messages_sent": [{"booking": m.booking_id, "text": m.body, "sent": m.created} for m in Message.objects.filter(sender=user)],
+        "messages_sent": [{"booking": m.booking_id, "to": m.recipient_id, "text": m.body, "sent": m.created} for m in Message.objects.filter(sender=user)],
         "reviews_written": [{"booking": r.booking_id, "rating": r.rating, "comment": r.comment, "written": r.created} for r in Review.objects.filter(booking__client=user)],
         "wallet_history": [{"kind": e.kind, "amount": e.amount, "date": e.created, "booking": e.booking_id} for e in user.ledger.all()],
         "payouts": [{"amount": p.amount, "pay_to": p.pay_to, "status": p.status, "requested": p.created} for p in user.payouts.all()],
@@ -75,6 +79,11 @@ def anonymise(user):
     """Call inside a transaction, after blockers() came back empty."""
     user.username, user.first_name, user.last_name = f"deleted-{user.pk}", "Deleted user", ""
     user.avatar.delete(save=False)
+    for post in ProfilePost.objects.filter(user=user):
+        post.image.delete(save=False)
+        post.delete()
+    user.availability.all().delete()
+    user.birth_date, user.gender, user.education, user.base_location, user.emergency_name, user.emergency_phone = None, "", "", "", "", ""
     user.email = user.phone = user.phone_code_hash = ""
     user.email_verified = user.phone_verified = False
     user.phone_code_expires, user.phone_code_sent = None, None

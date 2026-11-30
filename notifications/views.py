@@ -1,21 +1,32 @@
 import json
 
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponse, HttpResponseBadRequest
+from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_POST
 
-from config.pagination import paginate
+from chat.models import Message
 
 from .models import Notification, PushDevice
 
 
 @login_required
-def inbox(request):
-    page, query = paginate(request, request.user.notifications.all(), size=20)
-    items = list(page)  # evaluated before marking read, so new ones still show as unread
-    Notification.objects.filter(pk__in=[n.pk for n in items], read=False).update(read=True)  # only what was shown
-    return render(request, "notifications/inbox.html", {"items": items, "page": page, "query": query})
+def panel(request):
+    """The list inside the pop-up. Looking does not mark anything read: closing the pop-up does (see read_all)."""
+    return render(request, "notifications/_panel.html", {"items": request.user.notifications.all()[:20]})
+
+
+@login_required
+@require_POST
+def read_all(request):
+    request.user.notifications.filter(read=False).update(read=True)
+    return HttpResponse(status=204)
+
+
+@login_required
+def live(request):
+    """Polled every few seconds by every open page, so the bell and message counts change without a reload."""
+    return JsonResponse({"notifications": request.user.notifications.filter(read=False).count(), "chat": Message.unread_for(request.user).count()})
 
 
 @login_required

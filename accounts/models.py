@@ -6,6 +6,7 @@ from django.contrib.auth.models import AbstractUser
 from django.core.files.storage import FileSystemStorage
 from django.db import models
 from django.db.models import Q
+from django.utils import timezone
 
 
 def avatar_path(instance, filename):
@@ -20,7 +21,14 @@ class User(AbstractUser):
     # Admins are Django staff/superusers, so they need no role of their own.
     role = models.CharField(max_length=10, choices=Role.choices, default=Role.CLIENT)
     phone = models.CharField(max_length=20, blank=True)  # masked until a booking is accepted
-    avatar = models.ImageField(upload_to=avatar_path, blank=True)  # public profile picture, 256 px square
+    avatar = models.ImageField(upload_to=avatar_path, blank=True)  # profile picture, 256 px square
+    avatar_approved = models.BooleanField(default=False, editable=False)  # other people see it only after an admin approves it
+    birth_date = models.DateField(null=True, blank=True)  # only the age is ever shown; clients must be 13+, providers 18+
+    gender = models.CharField(max_length=10, blank=True, choices=[("female", "Female"), ("male", "Male"), ("other", "Other")])
+    education = models.CharField(max_length=150, blank=True)
+    base_location = models.CharField(max_length=100, blank=True, help_text="Town or city, not an address.")
+    emergency_name = models.CharField(max_length=80, blank=True)  # seen only by staff, when this person files a safety report
+    emergency_phone = models.CharField(max_length=20, blank=True)
     phone_verified = models.BooleanField(default=False, editable=False)
     email_verified = models.BooleanField(default=False, editable=False)
     # Verification state. The code itself is never stored, only its HMAC.
@@ -37,6 +45,13 @@ class User(AbstractUser):
         """Shown in place of a picture."""
         parts = self.get_full_name().split() or [self.username]
         return (parts[0][0] + (parts[-1][0] if len(parts) > 1 else parts[0][1:2])).upper()
+
+    @property
+    def age(self):
+        if not self.birth_date:
+            return None
+        today = timezone.localdate()
+        return today.year - self.birth_date.year - ((today.month, today.day) < (self.birth_date.month, self.birth_date.day))
 
     @property
     def is_provider(self):
@@ -61,6 +76,45 @@ class User(AbstractUser):
         done = self.jobs.filter(status="completed").count()
         failed = self.refunded_jobs
         return round(100 * done / (done + failed)) if done + failed else None
+
+
+MIN_AGE = {"client": 13, "provider": 18}
+
+
+def post_path(instance, filename):
+    return f"posts/{uuid.uuid4().hex}.jpg"
+
+
+class ProfilePost(models.Model):
+    """The one picture-with-a-caption a person can show on their profile. Anyone who sees it can report it."""
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="profile_post")
+    image = models.ImageField(upload_to=post_path)
+    caption = models.CharField(max_length=300, blank=True)
+    created = models.DateTimeField(auto_now=True)
+
+
+class PostReport(models.Model):
+    post = models.ForeignKey(ProfilePost, on_delete=models.CASCADE, related_name="reports")
+    reporter = models.ForeignKey(User, on_delete=models.CASCADE, related_name="+")
+    reason = models.CharField(max_length=200, blank=True)
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["post", "reporter"], name="one_report_each")]
+
+
+class Availability(models.Model):
+    """One provider, one day: free or not. A day with no row means the provider has not said yet. Booked days are worked out from bookings, not stored."""
+
+    provider = models.ForeignKey(User, on_delete=models.CASCADE, related_name="availability")
+    day = models.DateField()
+    free = models.BooleanField()
+    reason = models.CharField(max_length=200, blank=True)  # required whenever a day that was already set is changed
+    updated = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["provider", "day"], name="one_row_per_day")]
 
 
 class PrivateStorage(FileSystemStorage):

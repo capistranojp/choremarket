@@ -5,8 +5,19 @@ from django.contrib.auth.forms import UserCreationForm
 from django.core.files.base import ContentFile
 from PIL import Image, ImageOps
 
+from django.utils import timezone
+
 from . import phone
-from .models import ProviderProfile, User
+from .models import MIN_AGE, ProfilePost, ProviderProfile, User
+
+
+def square_jpeg(photo, size, *, fit=True):
+    """Re-encode an upload as a JPEG: drops EXIF (GPS) and any odd format. Square crop for avatars, shrink-to-fit for posts."""
+    img = ImageOps.exif_transpose(Image.open(photo)).convert("RGB")
+    img = ImageOps.fit(img, (size, size)) if fit else ImageOps.contain(img, (size, size))
+    buf = io.BytesIO()
+    img.save(buf, "JPEG", quality=85)
+    return ContentFile(buf.getvalue())
 
 
 def clean_number(raw, exclude=None):
@@ -20,9 +31,11 @@ def clean_number(raw, exclude=None):
 
 
 class SignupForm(UserCreationForm):
+    birth_date = forms.DateField(label="Date of birth", widget=forms.DateInput(attrs={"type": "date"}), help_text="Clients must be 13 or older, service providers 18 or older. Only your age is shown to others.")
+
     class Meta:
         model = User
-        fields = ("username", "first_name", "last_name", "email", "phone", "role")
+        fields = ("username", "first_name", "last_name", "email", "phone", "birth_date", "role")
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -34,6 +47,16 @@ class SignupForm(UserCreationForm):
     def clean_phone(self):
         return clean_number(self.cleaned_data["phone"])
 
+    def clean(self):
+        data = super().clean()
+        born, role = data.get("birth_date"), data.get("role")
+        if born and role in MIN_AGE:
+            today = timezone.localdate()
+            age = today.year - born.year - ((today.month, today.day) < (born.month, born.day))
+            if age < MIN_AGE[role] or age > 120:
+                self.add_error("birth_date", f"{'Service providers' if role == 'provider' else 'Clients'} must be at least {MIN_AGE[role]} years old." if age < MIN_AGE[role] else "Enter your real date of birth.")
+        return data
+
     def save(self, commit=True):
         user = super().save(commit)
         if commit and user.is_provider:
@@ -44,6 +67,11 @@ class SignupForm(UserCreationForm):
 class ProfileForm(forms.Form):
     avatar = forms.ImageField(required=False, label="Profile picture", help_text="Other people see it. JPG or PNG, up to 5 MB. We shrink it to a small square.")
     remove_avatar = forms.BooleanField(required=False, label="Remove my picture")
+    gender = forms.ChoiceField(required=False, choices=[("", "Prefer not to say")] + User._meta.get_field("gender").choices)
+    education = forms.CharField(max_length=150, required=False, help_text="For example: BS Computer Science, Don Bosco College.")
+    base_location = forms.CharField(max_length=100, required=False, label="Location base", help_text="Your town or city. Shown on your profile.")
+    emergency_name = forms.CharField(max_length=80, required=False, label="Emergency contact name", help_text="Only our team sees this, and only if you send a safety report.")
+    emergency_phone = forms.CharField(max_length=20, required=False, label="Emergency contact number")
     email = forms.EmailField(required=False, help_text="Used to reset your password and to email you alerts.")
     phone = forms.CharField(max_length=20, required=False, help_text="Shown to the other person only after a booking is accepted.")
     bio = forms.CharField(max_length=1000, required=False, widget=forms.Textarea(attrs={"rows": 4}))
@@ -56,7 +84,7 @@ class ProfileForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.user = user
         self.profile = getattr(user, "provider_profile", None) if user.is_provider else None
-        self.initial["phone"], self.initial["email"] = user.phone, user.email
+        self.initial.update(phone=user.phone, email=user.email, gender=user.gender, education=user.education, base_location=user.base_location, emergency_name=user.emergency_name, emergency_phone=user.emergency_phone)
         if self.profile:
             self.initial.update(bio=self.profile.bio, city=self.profile.city, latitude=self.profile.latitude, longitude=self.profile.longitude)
         else:
@@ -93,16 +121,17 @@ class ProfileForm(forms.Form):
         if self.cleaned_data["phone"] != self.user.phone:  # a new number has to be verified again
             self.user.phone, self.user.phone_verified, self.user.phone_code_hash = self.cleaned_data["phone"], False, ""
             self.user.save(update_fields=["phone", "phone_verified", "phone_code_hash"])
+        for f in ("gender", "education", "base_location", "emergency_name", "emergency_phone"):
+            setattr(self.user, f, self.cleaned_data[f])
+        self.user.save(update_fields=["gender", "education", "base_location", "emergency_name", "emergency_phone"])
         photo = self.cleaned_data["avatar"]
         if photo or self.cleaned_data["remove_avatar"]:
             self.user.avatar.delete(save=False)
         if photo:
-            img = ImageOps.fit(ImageOps.exif_transpose(Image.open(photo)).convert("RGB"), (256, 256))  # square, and re-encoding drops the photo's GPS tags
-            buf = io.BytesIO()
-            img.save(buf, "JPEG", quality=85)
-            self.user.avatar.save("avatar.jpg", ContentFile(buf.getvalue()), save=False)
+            self.user.avatar.save("avatar.jpg", square_jpeg(photo, 256), save=False)
         if photo or self.cleaned_data["remove_avatar"]:
-            self.user.save(update_fields=["avatar"])
+            self.user.avatar_approved = bool(photo) and self.user.is_staff
+            self.user.save(update_fields=["avatar", "avatar_approved"])
         if self.profile:
             self.profile.bio, self.profile.city = self.cleaned_data["bio"], self.cleaned_data["city"]
             lat, lng = self.cleaned_data["latitude"], self.cleaned_data["longitude"]
@@ -111,3 +140,32 @@ class ProfileForm(forms.Form):
                 self.profile.id_photo.delete(save=False)  # a new upload replaces the old file
                 self.profile.id_photo = self.cleaned_data["id_photo"]
             self.profile.save()
+
+
+class PostForm(forms.ModelForm):
+    class Meta:
+        model = ProfilePost
+        fields = ("image", "caption")
+        widgets = {"caption": forms.TextInput(attrs={"placeholder": "Say something about it"})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["image"].required = not self.instance.pk  # editing the caption keeps the old picture
+
+    def clean_image(self):
+        photo = self.cleaned_data.get("image")
+        if photo and getattr(photo, "size", 0) > 5 * 1024 * 1024:
+            raise forms.ValidationError("That photo is over 5 MB.")
+        if photo and hasattr(photo, "image") and photo.image.format not in ("JPEG", "PNG"):
+            raise forms.ValidationError("Use a JPG or PNG photo.")
+        return photo
+
+    def save(self, commit=True):
+        post = super().save(commit=False)
+        photo = self.cleaned_data.get("image")
+        if photo and hasattr(photo, "image"):
+            if post.pk:
+                ProfilePost.objects.get(pk=post.pk).image.delete(save=False)
+            post.image.save("post.jpg", square_jpeg(photo, 1024, fit=False), save=False)
+        post.save()
+        return post

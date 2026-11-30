@@ -46,10 +46,22 @@ class Booking(models.Model):
     address = models.CharField(max_length=255)
     notes = models.TextField(blank=True)
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING)
+    decline_reason = models.CharField(max_length=200, blank=True)
     created = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ["-start"]
+
+    @property
+    def missing_photos(self):
+        """Photo kinds the provider still has to upload before the job can be finished."""
+        have = set(self.photos.filter(uploaded_by_id=self.provider_id).values_list("kind", flat=True))
+        return [k for k in ("before", "after", "evidence") if k not in have]
+
+    @property
+    def reference(self):
+        """Receipt number: unique because it ends in the booking's own id."""
+        return f"EH-{timezone.localtime(self.created):%Y%m%d}-{self.pk:06d}"
 
     # Chat opens once the provider accepts, stays writable while the job runs, and is read-only afterwards.
     # Either party can open a dispute only while the job has not been paid out.
@@ -113,6 +125,8 @@ class Booking(models.Model):
         ).exclude(pk=self.pk)
         if clash.exists():
             raise ValidationError("The provider is already booked at that time. Please pick another slot.")
+        if not self.pk and self.provider.availability.filter(day=timezone.localtime(self.start).date(), free=False).exists():
+            raise ValidationError("The provider marked that day as not available. Check their calendar for a free day.")
 
     def save(self, *args, **kwargs):
         self.full_clean()

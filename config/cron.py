@@ -5,7 +5,7 @@ from django.conf import settings
 from django.core.management import call_command
 from django.http import Http404, HttpResponse
 
-from accounts import throttle
+from accounts import schedule, throttle
 
 
 def expire(request):
@@ -19,4 +19,5 @@ def expire(request):
         return HttpResponse("Forbidden", status=403, content_type="text/plain")
     out = StringIO()
     call_command("expire_bookings", stdout=out)
+    out.write(f"calendar reminders sent: {schedule.remind_providers()}\n")
     return HttpResponse(out.getvalue(), content_type="text/plain")

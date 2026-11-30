@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Messages · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="cm-chat{% if other %} has-thread{% endif %}">
+  <aside class="cm-chat-list card">{% include "chat/_list.html" %}</aside>
+  <section class="cm-chat-pane card">{% block pane %}{% endblock %}</section>
+</div>
+{% endblock %}

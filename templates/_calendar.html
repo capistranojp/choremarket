@@ -1,0 +1,8 @@
+{% comment %}Read-only calendar a client sees. days = output of accounts.schedule.days.{% endcomment %}
+<div class="cm-cal" role="list" aria-label="Availability">{% for d in days %}
+  <div class="cm-day cm-{{ d.state }}" role="listitem" title="{% if d.busy %}Booked {{ d.busy|join:', ' }}{% elif d.state == 'free' %}Free{% elif d.state == 'off' %}Not available{% else %}Not updated yet{% endif %}">
+    <small>{{ d.day|date:"D" }}</small><strong>{{ d.day|date:"j" }}</strong>
+    <i class="bi bi-{% if d.state == 'booked' %}calendar-x{% elif d.state == 'free' %}check-circle{% elif d.state == 'off' %}dash-circle{% else %}question-circle{% endif %}" aria-hidden="true"></i>
+    <span class="visually-hidden">{{ d.state }}</span>
+    {% if d.busy %}<small class="cm-times">{{ d.busy|join:", " }}</small>{% endif %}</div>{% endfor %}</div>
+<p class="small text-muted mt-2 mb-0"><i class="bi bi-check-circle text-success" aria-hidden="true"></i> Free <i class="bi bi-calendar-x text-danger ms-2" aria-hidden="true"></i> Booked <i class="bi bi-dash-circle ms-2" aria-hidden="true"></i> Not available <i class="bi bi-question-circle ms-2" aria-hidden="true"></i> Not updated</p>

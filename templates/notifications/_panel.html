@@ -1,0 +1,2 @@
+{% load humanize %}{% for n in items %}<a class="cm-note{% if not n.read %} unread{% endif %}" href="{{ n.url|default:'#' }}"><i class="bi bi-{% if 'SAFETY' in n.text %}life-preserver{% elif 'message' in n.text %}chat-dots{% elif 'book' in n.text %}calendar-check{% else %}bell{% endif %}" aria-hidden="true"></i><span><span class="d-block">{{ n.text }}</span><small class="text-muted">{{ n.created|naturaltime }}</small></span></a>
+{% empty %}<p class="text-muted text-center p-4 mb-0">Nothing yet. You will see requests, replies and messages here.</p>{% endfor %}

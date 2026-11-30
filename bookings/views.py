@@ -13,12 +13,13 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from accounts import audit, throttle
+from accounts import audit, schedule, throttle
 from accounts.models import User
 from catalog.models import Package
 from config.pagination import paginate
 from notifications.service import notify
 from payments import ledger
+from payments.fees import fee_for
 
 from decimal import Decimal, InvalidOperation
 
@@ -51,7 +52,7 @@ ACTIONS = {
 # action -> (who gets told, message)
 TELL = {
     "accept": ("client", "{name} accepted your booking for {svc}."),
-    "decline": ("client", "{name} declined your booking for {svc}. Your payment was returned."),
+    "decline": ("client", "{name} declined your booking for {svc}. Your payment was returned. Reason: {reason}"),
     "start": ("client", "{name} started {svc}."),
     "cancel": ("provider", "{name} cancelled their booking for {svc}."),
 }
@@ -91,6 +92,7 @@ def mine(request):
     page, query = paginate(request, qs)
     ctx = {"bookings": page, "query": query, "blocker": Booking.overdue_for(request.user)}
     if request.user.is_provider:
+        ctx["calendar_ok"] = schedule.week_confirmed(request.user, schedule.monday(timezone.localdate()))
         week_ago = timezone.now() - timedelta(days=7)
         earned = request.user.ledger.filter(kind__in=("release", "fee", "commission"), created__gte=week_ago).aggregate(t=Sum("amount"))["t"]
         ctx["stats"] = {
@@ -116,6 +118,8 @@ def act(request, pk, action):
         messages.error(request, "That action is not available for this booking.")
     elif action == "accept" and blocked(request):
         pass
+    elif action == "decline" and not request.POST.get("reason", "").strip():
+        messages.error(request, "Tell the client why you are declining.")
     elif action == "cancel" and booking.status == S.CONFIRMED and booking.start <= timezone.now():
         # After the start time the work may already be done, so a cancel would dodge the code. Use "Report a problem" instead.
         messages.error(request, "This job has started, so it can't be cancelled. Use Report a problem if something went wrong.")
@@ -123,13 +127,15 @@ def act(request, pk, action):
         fee = booking.cancel_fee() if new == S.CANCELLED else 0  # worked out before the status changes
         with transaction.atomic():
             booking.status = new
+            if action == "decline":
+                booking.decline_reason = request.POST["reason"].strip()[:200]
             if new == S.CONFIRMED:
                 booking.code = Booking.new_code()
             booking.save()
             if new in (S.DECLINED, S.CANCELLED):
                 ledger.refund(booking, fee)
         to, text = TELL[action]
-        text = text.format(name=who(request.user), svc=booking.title)
+        text = text.format(name=who(request.user), svc=booking.title, reason=booking.decline_reason)
         if fee:
             text += f" You received a cancellation fee of ₱{fee}."
         notify(booking.provider if to == "provider" else booking.client, text, reverse("bookings:mine"))
@@ -155,6 +161,9 @@ def verify(request, pk):
         if booking.status not in Booking.DISPUTABLE:
             messages.error(request, "That action is not available for this booking.")
             return redirect("bookings:mine")
+        if booking.missing_photos:  # checked before the code, so a missing photo never costs a try
+            messages.error(request, "Add your before, after and evidence photos on the Photos page first. Then you can finish the job.")
+            return redirect("bookings:photos", pk=pk)
         if throttle.blocked(f"code:{request.user.pk}", 15):  # wrong codes across all of this provider's jobs
             messages.error(request, "Too many wrong codes. Please wait an hour or open a dispute.")
             return redirect("bookings:mine")
@@ -183,6 +192,17 @@ def verify(request, pk):
     else:
         messages.error(request, f"That code is not right. {Booking.MAX_CODE_ATTEMPTS - booking.code_attempts} tries left.")
     return redirect("bookings:mine")
+
+
+@login_required
+def receipt(request, pk):
+    booking = get_object_or_404(Booking.objects.select_related("client", "provider", "package"), pk=pk, status=S.COMPLETED)
+    if request.user not in (booking.client, booking.provider) and not request.user.is_staff:
+        raise PermissionDenied
+    d = getattr(booking, "dispute", None)
+    paid = d.provider_share if d and d.provider_share else booking.price  # a split dispute pays the provider only part of the price
+    fee = fee_for(paid)
+    return render(request, "bookings/receipt.html", {"b": booking, "paid": paid, "refunded": booking.price - paid, "fee": fee, "provider_gets": paid - fee, "dispute": d})
 
 
 @login_required

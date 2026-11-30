@@ -22,7 +22,12 @@ jobs:
         with: { node-version: 22 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
-      - uses: android-actions/setup-android@v3
+      # GitHub's Ubuntu runners already have the Android SDK. setup-android@v3 failed on them ("Failed to find package 'tools'"), so only the licences and platform are handled here.
+      - name: Prepare Android SDK
+        run: |
+          SDKM=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -1)
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-36"
       - name: Install and sync
         working-directory: mobile
         env:

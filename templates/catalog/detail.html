@@ -4,7 +4,7 @@
 <div class="card p-4 mb-4 d-flex flex-row gap-4">
   <a href="{% url 'provider' service.provider.pk %}" title="See {{ service.provider.get_full_name|default:service.provider.username }}'s page" aria-label="See {{ service.provider.get_full_name|default:service.provider.username }}'s page">{% include "_avatar.html" with u=service.provider size=72 %}</a>
   <div><h1 class="h2">{{ service.title }}</h1>
-    <p class="text-muted mb-1">{{ service.provider.get_full_name|default:service.provider.username }} · {{ service.category }} · <span class="badge text-bg-primary">Verified</span>{% with r=service.provider.provider_reliability %}{% if r is not None %} · <span class="badge text-bg-light border">{{ r }}% jobs completed</span>{% endif %}{% endwith %}</p>
+    <p class="text-muted mb-1">{{ service.provider.get_full_name|default:service.provider.username }} · {{ service.category }} · {% include "_verified.html" with p=service.provider %}{% with r=service.provider.provider_reliability %}{% if r is not None %} · <span class="badge text-bg-light border">{{ r }}% jobs completed</span>{% endif %}{% endwith %}</p>
     <p class="mb-0">{% if service.rating %}★ {{ service.rating|floatformat:1 }} ({{ service.reviews }} reviews){% else %}No reviews yet{% endif %}</p></div>
 </div>
 {% if service.photo %}<img class="img-fluid rounded mb-4" src="{{ service.photo.url }}" alt="{{ service.title }}" style="max-height:320px">{% endif %}

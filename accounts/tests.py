@@ -106,7 +106,7 @@ class PhoneVerificationTests(TestCase):
 
     def test_signup_requires_a_valid_phone_and_leads_to_verification(self):
         self.client.logout()
-        data = {"username": "zed", "first_name": "Z", "last_name": "Z", "email": "zed@example.com", "role": "client", "password1": "Str0ng-pass-99", "password2": "Str0ng-pass-99"}
+        data = {"username": "zed", "first_name": "Z", "last_name": "Z", "email": "zed@example.com", "role": "client", "birth_date": "2000-01-01", "password1": "Str0ng-pass-99", "password2": "Str0ng-pass-99"}
         self.assertContains(self.client.post(reverse("signup"), {**data, "phone": ""}), "required")
         self.assertContains(self.client.post(reverse("signup"), {**data, "phone": "12"}), "Enter a phone number")
         r = self.client.post(reverse("signup"), {**data, "phone": "0918 555 1212"})
@@ -314,7 +314,7 @@ class PasswordResetTests(TestCase):
 
     def test_login_page_links_to_it_and_signup_needs_an_email(self):
         self.assertContains(self.client.get(reverse("login")), reverse("password_reset"))
-        data = {"username": "zed", "first_name": "Z", "last_name": "Z", "email": "", "phone": "0918 555 1212", "role": "client", "password1": "Str0ng-pass-99", "password2": "Str0ng-pass-99"}
+        data = {"username": "zed", "first_name": "Z", "last_name": "Z", "email": "", "phone": "0918 555 1212", "role": "client", "birth_date": "2000-01-01", "password1": "Str0ng-pass-99", "password2": "Str0ng-pass-99"}
         self.assertContains(self.client.post(reverse("signup"), data), "required")
 
     def test_people_without_an_email_can_add_one_on_their_profile(self):
@@ -335,7 +335,7 @@ class EmailVerificationTests(TestCase):
 
     def test_signup_sends_a_link_and_clicking_it_confirms(self):
         self.client.logout()
-        data = {"username": "zed", "first_name": "Z", "last_name": "Z", "email": "zed@example.com", "phone": "0918 555 1212", "role": "client", "password1": "Str0ng-pass-99", "password2": "Str0ng-pass-99"}
+        data = {"username": "zed", "first_name": "Z", "last_name": "Z", "email": "zed@example.com", "phone": "0918 555 1212", "role": "client", "birth_date": "2000-01-01", "password1": "Str0ng-pass-99", "password2": "Str0ng-pass-99"}
         self.client.post(reverse("signup"), data)
         zed = User.objects.get(username="zed")
         self.assertFalse(zed.email_verified)
@@ -646,3 +646,57 @@ class AvatarTests(TestCase):
         r = self.client.get(reverse("search"))
         self.assertContains(r, "Your account menu")
         self.assertContains(r, 'aria-current="page"')
+
+
+    # --- moderation: a new picture is hidden from other people until staff approve it
+    def staff_client(self):
+        boss = User.objects.create_user("boss", password="x", is_staff=True)
+        c = Client()
+        c.force_login(boss)
+        session = c.session
+        session[twofa.SESSION_KEY] = timezone.now().timestamp()
+        session.save()
+        return c
+
+    def test_new_picture_waits_for_approval_and_only_its_owner_sees_it(self):
+        self.upload(picture())
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.avatar_approved)
+        self.assertContains(self.client.get(reverse("profile")), self.user.avatar.url)  # the owner sees it, with a note
+        self.assertContains(self.client.get(reverse("profile")), "waiting for review")
+        ana = User.objects.create_user("ana", password="x", role="provider", first_name="Ana", last_name="Lim")
+        ProviderProfile.objects.create(user=ana, approved=True)
+        self.client.force_login(ana)
+        self.upload(picture())  # ana is a provider; another viewer must not get her pending picture either
+        ana.refresh_from_db()
+        self.client.force_login(self.user)
+        self.assertNotContains(self.client.get(reverse("provider", args=[ana.pk])), ana.avatar.url)
+
+    def test_staff_pictures_need_no_approval(self):
+        self.user.is_staff = True
+        self.user.save()
+        self.upload(picture())
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.avatar_approved)
+
+    def test_staff_approve_and_reject(self):
+        self.upload(picture())
+        self.user.refresh_from_db()
+        staff = self.staff_client()
+        self.assertContains(staff.get(reverse("admin_dashboard")), "Profile pictures to review")
+        staff.post(reverse("review_picture", args=[self.user.pk, "approve"]))
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.avatar_approved)
+        self.assertTrue(self.user.notifications.filter(text__contains="approved").exists())
+        path = self.user.avatar.path
+        staff.post(reverse("review_picture", args=[self.user.pk, "reject"]))  # also removes an approved picture
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.avatar)
+        self.assertFalse(os.path.exists(path))
+        self.assertEqual(list(AuditEntry.objects.filter(action__startswith="picture.").values_list("action", flat=True).order_by("pk")), ["picture.approve", "picture.reject"])
+
+    def test_only_staff_can_moderate(self):
+        self.upload(picture())
+        self.client.post(reverse("review_picture", args=[self.user.pk, "approve"]))
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.avatar_approved)

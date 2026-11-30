@@ -1,7 +1,7 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path, reverse_lazy
 
-from . import views
+from . import profile_page, schedule, views
 
 urlpatterns = [
     path("signup/", views.signup, name="signup"),
@@ -10,6 +10,7 @@ urlpatterns = [
     path("posts/<int:pk>/<str:decision>/", views.review_post, name="review_post"),
     path("safety/<int:pk>/handled/", views.safety_handled, name="safety_handled"),
     path("payouts/<int:pk>/<slug:decision>/", views.payout_decide, name="payout_decide"),
+    path("pictures/<int:pk>/<str:decision>/", views.review_picture, name="review_picture"),
     path("users/", views.users, name="users"),
     path("users/<int:pk>/<slug:action>/", views.user_status, name="user_status"),
     path("audit/", views.audit_log, name="audit_log"),
@@ -19,6 +20,12 @@ urlpatterns = [
     path("send-email-link/", views.send_email_link, name="send_email_link"),
     path("verify-phone/", views.verify_phone, name="verify_phone"),
     path("profile/", views.profile, name="profile"),
+    path("calendar/", schedule.calendar, name="calendar"),
+    path("people/<int:pk>/", profile_page.person, name="person"),
+    path("post/", profile_page.post_save, name="post_save"),
+    path("post/remove/", profile_page.post_delete, name="post_delete"),
+    path("post/<int:pk>/report/", profile_page.post_report, name="post_report"),
+    path("posts/profile/<int:pk>/<str:decision>/", profile_page.post_review, name="post_review"),  # under posts/, so it needs the staff second factor
     path("my-data/", views.my_data, name="my_data"),
     path("my-data/download/", views.export_data, name="export_data"),
     path("my-data/delete/", views.delete_account, name="delete_account"),

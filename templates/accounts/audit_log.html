@@ -1,9 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Audit log · {{ SITE_NAME }}{% endblock %}
-{% block content %}<a class="small" href="{% url 'admin_dashboard' %}">← Admin dashboard</a>
-<h1 class="h3 my-2">Audit log</h1><p class="text-muted">Everything staff did with money, approvals and two-factor. Newest first. Entries can't be edited here.</p>
-<div class="card p-3"><div class="table-responsive"><table class="table mb-0 align-middle"><thead><tr><th>When</th><th>Who</th><th>What</th><th>About</th><th>Details</th></tr></thead><tbody>
-{% for e in entries %}<tr><td class="text-nowrap">{{ e.created|date:"j M Y, g:i A" }}</td><td>{{ e.actor_name }}</td><td><code>{{ e.action }}</code></td><td>{{ e.target }}</td><td class="small text-muted">{{ e.detail }}</td></tr>
-{% empty %}<tr><td colspan="5" class="text-muted">Nothing yet.</td></tr>{% endfor %}</tbody></table></div></div>
+{% block content %}<h1 class="h3 my-2">Audit log</h1><p class="text-muted">Everything staff did with money, approvals and two-factor. Newest first. Entries can't be edited here.</p>
+<div class="card p-3"><div class="table-responsive"><table class="table mb-0 align-middle"><thead><tr><th>When</th><th class="d-none d-md-table-cell">Who</th><th>What</th><th class="d-none d-md-table-cell">About</th><th class="d-none d-md-table-cell">Details</th></tr></thead><tbody>
+{% for e in entries %}<tr><td class="small">{{ e.created|date:"j M Y" }}<br>{{ e.created|date:"g:i A" }}</td><td class="d-none d-md-table-cell">{{ e.actor_name }}</td><td><code>{{ e.action }}</code><small class="d-md-none d-block">{{ e.actor_name }} · {{ e.target }}{% if e.detail %}<br><span class="text-muted">{{ e.detail }}</span>{% endif %}</small></td><td class="d-none d-md-table-cell">{{ e.target }}</td><td class="small text-muted d-none d-md-table-cell">{{ e.detail }}</td></tr>
+{% empty %}<tr><td colspan="2" class="text-muted">Nothing yet.</td></tr>{% endfor %}</tbody></table></div></div>
 {% include "_pager.html" with page=entries %}
 {% endblock %}
