@@ -7,14 +7,14 @@
 {% elif no_pin %}<div class="alert alert-warning">Add your service area on your <a href="{% url 'profile' %}" hx-boost="false">profile</a> to see jobs near you.</div>
 {% else %}
 <p class="text-muted mb-4">Open jobs within {{ radius }} km of your service area. The first provider to accept gets the job at the client's budget. The exact address is shown after you accept.</p>
-<div id="live-list" class="cm-grid" hx-get="{{ request.get_full_path }}" hx-trigger="every 10s [!document.hidden && !document.querySelector('#live-list :focus')]" hx-select="#live-list" hx-swap="outerHTML">{% for p in posts %}{% include "bookings/_job_card.html" with can_accept=True %}
+<div id="live-list" class="cm-grid" hx-get="{{ request.get_full_path }}" hx-trigger="every 10s [!document.hidden && !document.querySelector('#live-list :focus')]" hx-select="#live-list" hx-swap="outerHTML" hx-disinherit="hx-select hx-swap">{% for p in posts %}{% include "bookings/_job_card.html" with can_accept=True %}
 {% empty %}<p class="text-muted">No open jobs near you right now.</p>{% endfor %}</div>
 {% include "_pager.html" with page=posts %}
 {% endif %}
 {% else %}
 <div class="d-flex justify-content-between align-items-center mb-4"><h1 class="mb-0">My job posts</h1><a class="btn btn-accent" href="{% url 'bookings:post_new' %}" hx-boost="false" title="Post a job" aria-label="Post a job"><i class="bi bi-plus-lg" aria-hidden="true"></i></a></div>
 <p class="text-muted">Describe a job and providers near you can accept it. You can remove a post any time before someone accepts it.</p>
-<div id="live-list" class="cm-grid" hx-get="{{ request.get_full_path }}" hx-trigger="every 10s [!document.hidden && !document.querySelector('#live-list :focus')]" hx-select="#live-list" hx-swap="outerHTML">{% for p in posts %}
+<div id="live-list" class="cm-grid" hx-get="{{ request.get_full_path }}" hx-trigger="every 10s [!document.hidden && !document.querySelector('#live-list :focus')]" hx-select="#live-list" hx-swap="outerHTML" hx-disinherit="hx-select hx-swap">{% for p in posts %}
   <div class="card p-3"><div class="d-flex justify-content-between align-items-start gap-3">
     <div><h2 class="h5">{{ p.title }}</h2>
       <p class="mb-1 text-muted">{{ p.category }} · {{ p.start|date:"D, j M Y · g:i A" }} · {{ p.duration_minutes }} min</p>

@@ -1050,6 +1050,15 @@ class JobPostTests(Base):
         d.update(kw)
         return d
 
+    def test_live_lists_do_not_pass_their_poll_settings_to_the_forms_and_links_inside(self):
+        # The list polls itself with hx-select="#live-list" hx-swap="outerHTML". Without hx-disinherit, the boosted accept form
+        # inside it inherited both, so after accepting a job the whole page was replaced by just the card grid.
+        self.client.force_login(self.kim)
+        for name in ("bookings:jobs", "bookings:posts", "bookings:mine"):
+            html = self.client.get(reverse(name)).content.decode()
+            self.assertIn('hx-select="#live-list"', html, name)
+            self.assertIn('hx-disinherit="hx-select hx-swap"', html, name)
+
     def test_client_posts_with_a_rounded_pin(self):
         self.client.force_login(self.client_user)
         r = self.client.post(reverse("bookings:post_new"), self.form_data())

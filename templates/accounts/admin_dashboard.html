@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Admin · {{ SITE_NAME }}{% endblock %}
 {% block content %}
-<div id="live-admin" hx-get="{{ request.get_full_path }}" hx-trigger="every 10s [!document.hidden && !document.querySelector('#live-admin :focus')]" hx-select="#live-admin" hx-swap="outerHTML">
+<div id="live-admin" hx-get="{{ request.get_full_path }}" hx-trigger="every 10s [!document.hidden && !document.querySelector('#live-admin :focus')]" hx-select="#live-admin" hx-swap="outerHTML" hx-disinherit="hx-select hx-swap">
 <div class="d-flex justify-content-between align-items-center mb-4"><h1 class="mb-0">Admin dashboard</h1><div class="d-flex gap-2"><a class="btn btn-outline-primary" href="{% url 'users' %}" title="Users" aria-label="Users"><i class="bi bi-people" aria-hidden="true"></i></a><a class="btn btn-outline-primary" href="{% url 'audit_log' %}" title="Audit log" aria-label="Audit log"><i class="bi bi-journal-text" aria-hidden="true"></i></a></div></div>
 {% if safety %}<div class="card p-4 mb-4 border-danger"><h2 class="h5 text-danger"><i class="bi bi-life-preserver" aria-hidden="true"></i> Safety reports</h2><p class="text-muted small">Call the person who reported it now. We do not tell the other party. In an emergency, call the local emergency number (911 in the Philippines).</p>
   {% for r in safety %}{% with b=r.booking %}<div class="border-top py-3">
