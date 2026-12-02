@@ -29,6 +29,10 @@ SITE_NAME = os.environ.get("SITE_NAME") or "Extra Hand"
 SITE_URL = (os.environ.get("SITE_URL") or os.environ.get("RENDER_EXTERNAL_URL") or "http://localhost:8000").rstrip("/")
 # Shown on the legal pages. Leave empty to hide.
 SUPPORT_EMAIL = os.environ.get("SUPPORT_EMAIL") or ""
+# Who runs the site, shown on the About page. Fill these in (Render environment variables) once there is a real business to name.
+BUSINESS_NAME = os.environ.get("BUSINESS_NAME", "")
+BUSINESS_ADDRESS = os.environ.get("BUSINESS_ADDRESS", "")
+BUSINESS_REGISTRATION = os.environ.get("BUSINESS_REGISTRATION", "")  # DTI or SEC number
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL") or "noreply@localhost"
 
 # Development works with no configuration. Set DJANGO_DEBUG=0 in production, which then requires DJANGO_SECRET_KEY.
@@ -55,6 +59,18 @@ if not DEBUG:
     SECURE_SSL_REDIRECT = os.environ.get("DJANGO_SSL_REDIRECT", "1") == "1"
     SECURE_HSTS_SECONDS = 31536000
 
+# Where errors go. In production, unhandled errors (HTTP 500) are also emailed to DJANGO_ADMIN_EMAIL, so nobody has to watch the logs.
+ADMINS = [("Admin", e) for e in os.environ.get("DJANGO_ADMIN_EMAIL", "").split(",") if e]
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}, "mail_admins": {"class": "django.utils.log.AdminEmailHandler", "level": "ERROR"}},
+    "root": {"handlers": ["console"], "level": "INFO"},
+    "loggers": {"django.request": {"handlers": ["console"] + ([] if DEBUG or not ADMINS else ["mail_admins"]), "level": "ERROR", "propagate": False}},
+}
+# Photos are limited to 5 MB in the forms; this stops a huge request body (not a file) from being held in memory.
+DATA_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
+
 
 # Application definition
 
@@ -79,8 +95,26 @@ INSTALLED_APPS = [
 # Django's default ("same-origin") sends no Referer to other sites, and OpenStreetMap's tile servers answer 403 "Access blocked" without one.
 SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 
+# Content-Security-Policy: the browser only runs scripts, styles, fonts and images from this site (plus map tiles from OpenStreetMap), which blocks injected
+# scripts even if a page ever forgets to escape something. All scripts are files in static/, there are no inline scripts.
+from django.utils.csp import CSP
+
+SECURE_CSP = {
+    "default-src": [CSP.SELF],
+    "script-src": [CSP.SELF],
+    "style-src": [CSP.SELF, CSP.UNSAFE_INLINE],  # inline style="" attributes are used for sizes and colours
+    "img-src": [CSP.SELF, "data:", "blob:", "https://tile.openstreetmap.org"],
+    "font-src": [CSP.SELF],
+    "connect-src": [CSP.SELF],
+    "form-action": [CSP.SELF],
+    "frame-ancestors": [CSP.NONE],
+    "base-uri": [CSP.SELF],
+    "object-src": [CSP.NONE],
+}
+
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "django.middleware.csp.ContentSecurityPolicyMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Reports · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<h1 class="h3 my-2">Reports</h1>
+<p class="text-muted">Pick a period, then download any report as CSV, Excel or PDF. Contact details, addresses and ID photos are never included. Each download is recorded in the audit log.</p>
+<form class="card p-3 mb-4 d-flex flex-row flex-wrap align-items-end gap-3" method="get" hx-boost="false">
+  <div><label class="form-label small mb-1" for="f">From</label><input class="form-control" type="date" id="f" name="from" value="{{ a|date:'Y-m-d' }}"></div>
+  <div><label class="form-label small mb-1" for="t">To</label><input class="form-control" type="date" id="t" name="to" value="{{ b|date:'Y-m-d' }}"></div>
+  <button class="btn btn-primary"><i class="bi bi-arrow-repeat" aria-hidden="true"></i><span class="ms-2">Update</span></button>
+</form>
+<div class="card p-4 mb-4"><h2 class="h5">This period at a glance</h2>
+  <div class="row g-3">{% for k, v in rows %}<div class="col-6 col-md-4 col-xl-3"><div class="border rounded p-3 h-100"><p class="text-muted small mb-1">{{ k }}</p><p class="h4 mb-0">{{ v }}</p></div></div>{% endfor %}</div></div>
+<div class="cm-grid" hx-disinherit="hx-select hx-swap">{% for key, name, note in datasets %}
+  <div class="card p-3"><h2 class="h5">{{ name }}</h2><p class="text-muted small">{{ note }}</p>
+    <div class="d-flex flex-wrap gap-2 mt-auto">
+      <a class="btn btn-outline-primary" href="{% url 'report_download' key 'csv' %}?{{ query }}" hx-boost="false"><i class="bi bi-filetype-csv" aria-hidden="true"></i><span class="ms-2">CSV</span></a>
+      <a class="btn btn-outline-primary" href="{% url 'report_download' key 'xlsx' %}?{{ query }}" hx-boost="false"><i class="bi bi-file-earmark-excel" aria-hidden="true"></i><span class="ms-2">Excel</span></a>
+      <a class="btn btn-outline-primary" href="{% url 'report_download' key 'pdf' %}?{{ query }}" hx-boost="false"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i><span class="ms-2">PDF</span></a>
+    </div></div>{% endfor %}</div>
+{% endblock %}

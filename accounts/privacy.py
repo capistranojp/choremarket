@@ -6,7 +6,7 @@ contact details, bio, pin, notifications and open posts go, login stops working,
 from django.db.models import Q
 from django.utils import timezone
 
-from bookings.models import Booking, JobPhoto, JobPost, Review
+from bookings.models import Booking, ClientReview, JobPhoto, JobPost, Review
 from catalog.models import Service
 from chat.models import Message
 from payments.models import balance
@@ -31,7 +31,7 @@ def export(user):
             "emergency_contact": [user.emergency_name, user.emergency_phone],
         },
         "profile_post": [{"caption": p.caption, "posted": p.created} for p in ProfilePost.objects.filter(user=user)],
-        "calendar": [{"day": a.day, "free": a.free, "reason": a.reason} for a in user.availability.all()],
+        "calendar": [{"day": a.day, "free": a.free, "reason": a.reason, "from": a.from_time, "to": a.to_time} for a in user.availability.all()],
         "bookings_as_client": [
             {"id": b.pk, "job": b.title, "provider": name(b.provider), "start": b.start, "end": b.end, "price": b.price, "status": b.status,
              "address": b.address, "notes": b.notes} for b in as_client
@@ -44,6 +44,7 @@ def export(user):
              "approximate_pin": [p.latitude, p.longitude], "status": p.status} for p in JobPost.objects.filter(client=user).select_related("category")
         ],
         "messages_sent": [{"booking": m.booking_id, "to": m.recipient_id, "text": m.body, "sent": m.created} for m in Message.objects.filter(sender=user)],
+        "client_reviews_written": [{"booking": r.booking_id, "rating": r.rating, "comment": r.comment, "written": r.created} for r in ClientReview.objects.filter(booking__provider=user)],
         "reviews_written": [{"booking": r.booking_id, "rating": r.rating, "comment": r.comment, "written": r.created} for r in Review.objects.filter(booking__client=user)],
         "wallet_history": [{"kind": e.kind, "amount": e.amount, "date": e.created, "booking": e.booking_id} for e in user.ledger.all()],
         "payouts": [{"amount": p.amount, "pay_to": p.pay_to, "status": p.status, "requested": p.created} for p in user.payouts.all()],

@@ -4,9 +4,9 @@
 <h1 class="mb-4">Payments</h1>
 <div class="row g-4">
   <div class="col-md-4"><div class="card p-4"><p class="text-muted mb-1">{% if user.is_provider %}Earnings balance{% else %}Wallet balance{% endif %}</p><p class="display-6 fw-bold mb-0">₱{{ balance|floatformat:2 }}</p></div>
-    {% if not user.is_provider %}<form method="post" class="card p-4 mt-3">{% csrf_token %}{{ form|crispy }}<button class="btn btn-primary" title="Add funds" aria-label="Add funds"><i class="bi bi-wallet2" aria-hidden="true"></i></button>
+    {% if not user.is_provider %}<form method="post" class="card p-4 mt-3">{% csrf_token %}{{ form|crispy }}<button class="btn btn-primary" title="Add funds" aria-label="Add funds"><i class="bi bi-wallet2" aria-hidden="true"></i><span class="ms-2">Add funds</span></button>
       <p class="text-muted small mt-2 mb-0">Demo mode: no real money moves.</p></form>
-    {% else %}<form method="post" class="card p-4 mt-3"><h2 class="h5">Take out earnings</h2>{% csrf_token %}{{ form|crispy }}<button class="btn btn-primary" title="Request payout" aria-label="Request payout"><i class="bi bi-cash-coin" aria-hidden="true"></i></button>
+    {% else %}<form method="post" class="card p-4 mt-3"><h2 class="h5">Take out earnings</h2>{% csrf_token %}{{ form|crispy }}<button class="btn btn-primary" title="Request payout" aria-label="Request payout"><i class="bi bi-cash-coin" aria-hidden="true"></i><span class="ms-2">Request payout</span></button>
       <p class="text-muted small mt-2 mb-0">A platform fee of {{ PLATFORM_FEE_PERCENT }}% is taken from each completed job. Payouts are sent by our team and marked paid here.</p></form>
     {% if payouts %}<div class="card p-4 mt-3"><h2 class="h5">Your payouts</h2>{% for p in payouts %}<div class="d-flex justify-content-between border-top py-2"><span>₱{{ p.amount|floatformat:2 }} to {{ p.pay_to }}<br><small class="text-muted">{{ p.created|date:"j M Y" }}{% if p.reference %} · ref {{ p.reference }}{% endif %}</small></span><span class="badge-status status-{% if p.status == 'paid' %}completed{% elif p.status == 'rejected' %}cancelled{% else %}pending{% endif %}">{{ p.get_status_display }}</span></div>{% endfor %}</div>{% endif %}{% endif %}</div>
   <div class="col-md-8"><div class="card p-4"><h2 class="h5">History</h2>

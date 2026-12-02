@@ -13,7 +13,7 @@
 <div class="row g-3 mb-4">{% for p in packages %}
   <div class="col-md-4"><div class="card p-3 h-100"><h3 class="h5">{{ p.name }}</h3><p class="h3">₱{{ p.price|floatformat:0 }}</p>
     <p class="text-muted small">{{ p.description }} · {{ p.duration_minutes }} min</p>
-    <a class="btn {% if forloop.last %}btn-accent{% else %}btn-outline-primary{% endif %} mt-auto" href="{% url 'bookings:create' p.pk %}" title="Book this package" aria-label="Book this package"><i class="bi bi-calendar-plus" aria-hidden="true"></i></a></div></div>
+    <a class="btn {% if forloop.last %}btn-accent{% else %}btn-outline-primary{% endif %} mt-auto" href="{% url 'bookings:create' p.pk %}" title="Book this package" aria-label="Book this package"><i class="bi bi-calendar-plus" aria-hidden="true"></i><span class="ms-2">Book this package</span></a></div></div>
 {% endfor %}</div>
 <div class="card p-4"><h2 class="h4">Reviews</h2>
 {% for r in reviews %}<div class="border-top py-3"><strong>{{ r.booking.client.first_name|default:"Client" }}</strong> · ★ {{ r.rating }}<p class="mb-0">{{ r.comment }}</p></div>

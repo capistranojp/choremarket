@@ -5,7 +5,7 @@ from django.conf import settings
 from django.core.management import call_command
 from django.http import Http404, HttpResponse
 
-from accounts import schedule, throttle
+from accounts import reports, schedule, throttle
 
 
 def expire(request):
@@ -20,4 +20,15 @@ def expire(request):
     out = StringIO()
     call_command("expire_bookings", stdout=out)
     out.write(f"calendar reminders sent: {schedule.remind_providers()}\n")
+    out.write(f"monthly summary emails sent: {reports.send_monthly()}\n")
     return HttpResponse(out.getvalue(), content_type="text/plain")
+
+
+def healthz(request):
+    """For uptime monitors and the host's health check: 200 only if the database answers. Reveals nothing else."""
+    from django.db import connection
+    try:
+        connection.ensure_connection()
+    except Exception:
+        return HttpResponse("down", status=503, content_type="text/plain")
+    return HttpResponse("ok", content_type="text/plain")

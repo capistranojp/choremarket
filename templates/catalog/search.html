@@ -17,7 +17,7 @@
       <option value="">Any</option>{% for r in "345" %}<option value="{{ r }}" {% if g.min_rating == r %}selected{% endif %}>{{ r }}+</option>{% endfor %}</select>
     <label class="form-label fw-semibold mt-3">Distance</label>
     <input type="hidden" name="lat" id="lat" value="{{ g.lat }}"><input type="hidden" name="lng" id="lng" value="{{ g.lng }}">
-    <button type="button" class="btn {% if located %}btn-primary{% else %}btn-outline-primary{% endif %} w-100" id="locate" title="{% if located %}Location set. Update it{% else %}Use my location{% endif %}" aria-label="{% if located %}Location set. Update it{% else %}Use my location{% endif %}"><i class="bi bi-geo-alt{% if located %}-fill{% endif %}" aria-hidden="true"></i></button>
+    <button type="button" class="btn {% if located %}btn-primary{% else %}btn-outline-primary{% endif %} w-100" id="locate" title="{% if located %}Location set. Update it{% else %}Use my location{% endif %}" aria-label="{% if located %}Location set. Update it{% else %}Use my location{% endif %}"><i class="bi bi-geo-alt{% if located %}-fill{% endif %}" aria-hidden="true"></i><span class="ms-2">{% if located %}Location set. Update it{% else %}Use my location{% endif %}</span></button>
     <p class="small text-muted mt-1 mb-2" id="locate-note">Your location is only used for this search. It is not saved.</p>
     <select class="form-select" id="radius" name="radius" aria-label="Within">
       <option value="">Any distance</option>{% for r in radii %}<option value="{{ r }}" {% if g.radius == r %}selected{% endif %}>Within {{ r }} km</option>{% endfor %}</select>
@@ -29,18 +29,4 @@
   </form>
   <div class="col-md-8" id="results">{% include "catalog/_results.html" %}</div>
 </div>
-<script>
-document.getElementById("locate").addEventListener("click", function () {
-  var note = document.getElementById("locate-note"), form = this.form;
-  if (!navigator.geolocation) { note.textContent = "Your browser cannot share a location."; return; }
-  navigator.geolocation.getCurrentPosition(function (p) {
-    document.getElementById("lat").value = p.coords.latitude.toFixed(4);
-    document.getElementById("lng").value = p.coords.longitude.toFixed(4);
-    var b = document.getElementById("locate");
-    b.title = "Location set. Update it"; b.setAttribute("aria-label", b.title);
-    b.className = "btn btn-primary w-100"; b.firstElementChild.className = "bi bi-geo-alt-fill";
-    htmx.trigger(form, "change");
-  }, function () { note.textContent = "We could not get your location. Check your browser permission."; });
-});
-</script>
 {% endblock %}

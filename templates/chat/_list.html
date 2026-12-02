@@ -1,4 +1,4 @@
-<div id="chat-list" class="cm-list" hx-get="{% url 'chat:list' %}?active={{ active|urlencode }}{% if page.number > 1 %}&page={{ page.number }}{% endif %}" hx-trigger="every 8s [!document.hidden]" hx-swap="outerHTML">
+<div id="chat-list" class="cm-list" hx-get="{% url 'chat:list' %}?active={{ active|urlencode }}{% if page.number > 1 %}&page={{ page.number }}{% endif %}" hx-trigger="every 8s" data-poll hx-swap="outerHTML">
   <h1 class="h5 px-3 pt-3 mb-2">Messages</h1>
   {% for i in items %}<a class="cm-conv{% if i.key == active %} on{% endif %}" href="{{ i.url }}"{% if i.key == active %} aria-current="page"{% endif %}>
     {% include "_avatar.html" with u=i.other size=48 %}

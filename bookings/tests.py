@@ -1776,7 +1776,7 @@ class ProviderIdTests(Base):
 
     def upload(self, data=None, name="id.png"):
         self.client.force_login(self.newbie)
-        return self.client.post(reverse("profile"), {"email": "", "phone": "", "bio": "", "city": "", "id_photo": SimpleUploadedFile(name, data or png_bytes(), "image/png")})
+        return self.client.post(reverse("profile"), {"email": "", "phone": "", "bio": "", "city": "", "id_consent": "on", "id_photo": SimpleUploadedFile(name, data or png_bytes(), "image/png")})
 
     def test_a_provider_uploads_an_id_and_staff_alone_can_see_it(self):
         self.assertEqual(self.upload().status_code, 302)
@@ -2173,6 +2173,116 @@ class NewRulesTests(Base):
         day = days(self.provider, timezone.localdate(), 14)
         self.assertEqual(len(day), 14)
 
+    def test_free_day_hours_limit_bookings_and_show_to_clients(self):
+        from datetime import time as T
+
+        from accounts.models import Availability
+        from accounts.schedule import days
+
+        d = timezone.localtime(self.t).date()
+        h = timezone.localtime(self.t).hour
+        Availability.objects.create(provider=self.provider, day=d, free=True, from_time=T((h + 3) % 24, 0), to_time=T((h + 4) % 24, 0))
+        with self.assertRaises(Exception):
+            self.book()  # starts before the hours the provider is free
+        Availability.objects.filter(provider=self.provider, day=d).update(from_time=T(0, 0), to_time=T(23, 59))
+        self.book()
+        self.assertIn("12:00 AM", [x for x in days(self.provider, d, 1)][0]["hours"])
+
+    def test_staff_can_download_reports_in_every_format_and_others_cannot(self):
+        import io
+
+        from accounts.models import AuditEntry
+
+        self.book()
+        staff = User.objects.create_user("boss", password="x", is_staff=True)
+        self.client.force_login(self.client_user)
+        self.assertNotEqual(self.client.get(reverse("report_download", args=["bookings", "csv"])).status_code, 200)
+        self.client.force_login(staff)
+        s = self.client.session
+        s["staff_2fa_at"] = timezone.now().timestamp()
+        s.save()
+        self.assertContains(self.client.get(reverse("reports")), "Bookings")
+        for ds in ("summary", "bookings", "payments", "users", "disputes", "safety"):
+            for fmt, magic in (("csv", b""), ("xlsx", b"PK"), ("pdf", b"%PDF")):
+                r = self.client.get(reverse("report_download", args=[ds, fmt]) + "?from=2020-01-01&to=2099-01-01")
+                self.assertEqual(r.status_code, 200, (ds, fmt))
+                self.assertTrue(r.content.lstrip(b"\xef\xbb\xbf").startswith(magic), (ds, fmt))
+        csv_text = self.client.get(reverse("report_download", args=["bookings", "csv"]) + "?from=2020-01-01&to=2099-01-01").content.decode("utf-8-sig")
+        self.assertIn("EH-", csv_text)
+        self.assertNotIn("@", csv_text)  # no emails
+        self.assertTrue(AuditEntry.objects.filter(action="report.export").exists())
+        self.assertEqual(self.client.get(reverse("report_download", args=["nope", "csv"])).status_code, 404)
+
+    def test_report_cells_that_look_like_formulas_are_neutralised(self):
+        from accounts.reports import _csv
+
+        body, _ = _csv("t", ["a"], [("=HYPERLINK(1)",), ("ok",)])
+        self.assertIn("'=HYPERLINK(1)", body.decode("utf-8-sig"))
+
+    def test_hours_that_leave_out_an_accepted_booking_need_a_reason_and_tell_the_client(self):
+        from accounts.models import Availability
+        from notifications.models import Notification
+
+        b = self.book(status="confirmed")
+        d = timezone.localtime(b.start).date()
+        h = timezone.localtime(b.start).hour
+        data = {f"day-{d}": "free", f"from-{d}": f"{(h + 2) % 24:02d}:00", f"to-{d}": f"{(h + 3) % 24:02d}:00"}
+        if (h + 3) % 24 <= (h + 2) % 24:
+            self.skipTest("too close to midnight")
+        self.client.force_login(self.provider)
+        self.client.post(reverse("calendar") + f"?week={d - timedelta(days=d.weekday())}", data)
+        self.assertFalse(Availability.objects.filter(provider=self.provider, day=d).exists())
+        self.client.post(reverse("calendar") + f"?week={d - timedelta(days=d.weekday())}", {**data, f"reason-{d}": "Shorter day"})
+        self.assertTrue(Availability.objects.filter(provider=self.provider, day=d).exists())
+        self.assertTrue(Notification.objects.filter(user=self.client_user, text__contains="Shorter day").exists())
+
+    def test_provider_rates_the_client_once_and_both_sides_show_on_profiles(self):
+        from bookings.models import ClientReview
+
+        done = self.book(status="completed")
+        self.client.force_login(self.client_user)
+        self.assertEqual(self.client.get(reverse("bookings:rate_client", args=[done.pk])).status_code, 404)  # only the provider can
+        self.client.force_login(self.provider)
+        self.assertContains(self.client.get(reverse("bookings:mine")), "Rate client")
+        self.client.post(reverse("bookings:rate_client", args=[done.pk]), {"rating": 4, "comment": "On time and polite"})
+        self.assertEqual(ClientReview.objects.get(booking=done).rating, 4)
+        self.client.post(reverse("bookings:rate_client", args=[done.pk]), {"rating": 1, "comment": "again"})
+        self.assertEqual(ClientReview.objects.count(), 1)
+        self.assertNotContains(self.client.get(reverse("bookings:mine")), "Rate client")
+        page = self.client.get(reverse("person", args=[self.client_user.pk])).content.decode()
+        self.assertIn("On time and polite", page)  # received by the client
+        self.assertIn("4.0", page)
+        self.assertIn("Reviews written", page)
+        self.assertIn("On time and polite", self.client.get(reverse("person", args=[self.provider.pk])).content.decode())  # written by the provider
+        self.assertFalse(ClientReview.objects.filter(booking__client=self.provider).exists())
+        pending = self.book(start=self.t + timedelta(days=2))
+        self.assertEqual(self.client.get(reverse("bookings:rate_client", args=[pending.pk])).status_code, 404)  # not completed
+
+    def test_monthly_summary_goes_to_staff_once_a_month(self):
+        from django.core import mail
+
+        from accounts.reports import send_monthly
+
+        User.objects.create_user("boss2", password="x", is_staff=True, email="boss@example.com")
+        User.objects.create_user("noemail", password="x", is_staff=True)
+        self.assertEqual(send_monthly(), 1)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn("summary for", mail.outbox[0].body)
+        self.assertIn("/accounts/reports/", mail.outbox[0].body)
+        self.assertEqual(send_monthly(), 0)  # the same month is never sent twice
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_calendar_form_saves_hours_and_rejects_backwards_ones(self):
+        from accounts.models import Availability
+
+        d = timezone.localdate() + timedelta(days=2)
+        self.client.force_login(self.provider)
+        self.client.post(reverse("calendar"), {f"day-{d}": "free", f"from-{d}": "17:00", f"to-{d}": "09:00"})
+        self.assertFalse(Availability.objects.filter(provider=self.provider, day=d).exists())
+        self.client.post(reverse("calendar"), {f"day-{d}": "free", f"from-{d}": "09:00", f"to-{d}": "17:00"})
+        row = Availability.objects.get(provider=self.provider, day=d)
+        self.assertEqual((row.from_time.hour, row.to_time.hour), (9, 17))
+
     def test_provider_must_give_a_reason_to_change_a_set_day(self):
         from accounts.models import Availability
 
@@ -2193,7 +2303,7 @@ class NewRulesTests(Base):
 
     def test_age_limits_at_signup(self):
         self.client.logout()
-        base = {"username": "kid", "first_name": "K", "last_name": "K", "email": "k@example.com", "phone": "0918 555 1213", "password1": "Str0ng-pass-99", "password2": "Str0ng-pass-99"}
+        base = {"username": "kid", "first_name": "K", "last_name": "K", "email": "k@example.com", "phone": "0918 555 1213", "password1": "Str0ng-pass-99", "password2": "Str0ng-pass-99", "agree": "on"}
         year = timezone.localdate().year
         self.assertContains(self.client.post(reverse("signup"), {**base, "role": "provider", "birth_date": f"{year - 17}-01-01"}), "at least 18")
         self.assertContains(self.client.post(reverse("signup"), {**base, "role": "client", "birth_date": f"{year - 12}-01-01"}), "at least 13")

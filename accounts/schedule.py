@@ -38,7 +38,9 @@ def days(provider, first, count):
         d = first + timedelta(days=i)
         row = rows.get(d)
         state = "booked" if d in busy else "unset" if row is None else "free" if row.free else "off"
-        out.append({"day": d, "state": state, "busy": busy.get(d, []), "reason": row.reason if row else "", "free": row.free if row else None})
+        out.append({"day": d, "state": state, "busy": busy.get(d, []), "reason": row.reason if row else "", "free": row.free if row else None,
+                    "hours": f"{row.from_time:%-I:%M %p}–{row.to_time:%-I:%M %p}" if row and row.free and row.from_time and row.to_time else "",
+                    "from": row.from_time if row else None, "to": row.to_time if row else None})
     return out
 
 
@@ -46,6 +48,25 @@ def week_confirmed(provider, week):
     """True when every day of this week that is not already over has been set."""
     first = max(week, timezone.localdate())
     return first > week + timedelta(days=6) or provider.availability.filter(day__range=(first, week + timedelta(days=6))).count() == (week + timedelta(days=6) - first).days + 1
+
+
+def outside_hours(provider, day, t1, t2):
+    """Accepted bookings on this day that start before t1 or end after t2."""
+    if not (t1 and t2):
+        return []
+    out = []
+    for b in Booking.objects.filter(provider=provider, status__in=BUSY, start__date=day).select_related("client"):
+        s, e = timezone.localtime(b.start), timezone.localtime(b.end)
+        if s.time() < t1 or e.date() != s.date() or e.time() > t2:
+            out.append(b)
+    return out
+
+
+def _time(text):
+    try:
+        return time.fromisoformat(text) if text else None
+    except ValueError:
+        return False
 
 
 def _parse(text, fallback):
@@ -73,19 +94,26 @@ def calendar(request):
             free = request.POST.get(f"day-{key}") == "free"
             reason = request.POST.get(f"reason-{key}", "").strip()[:200]
             changed = d["free"] is not None and d["free"] != free
-            hits_booking = not free and d["state"] == "booked"
+            t1, t2 = _time(request.POST.get(f"from-{key}")), _time(request.POST.get(f"to-{key}"))
+            d["post_from"], d["post_to"] = request.POST.get(f"from-{key}", ""), request.POST.get(f"to-{key}", "")
+            if not free or (not t1 and not t2):
+                t1 = t2 = None
+            elif t1 is False or t2 is False or not (t1 and t2) or t2 <= t1:
+                errors[key] = "Give both a start and an end time, and the end must be after the start (or leave both empty for the whole day)."
+            clash = outside_hours(request.user, d["day"], t1, t2)
+            hits_booking = (not free and d["state"] == "booked") or bool(clash)
             if (changed or hits_booking) and not reason:
-                errors[key] = "Say why this changed." if changed else "This day has a booking. Say why you are not available."
+                errors.setdefault(key, "Say why this changed." if changed else "A booking on this day is outside these hours. Say why you are changing it." if clash else "This day has a booking. Say why you are not available.")
             d["post_free"], d["post_reason"] = free, reason
-            plan.append((d, free, reason, changed or hits_booking))
+            plan.append((d, free, reason, changed or hits_booking, t1, t2, clash))
         if errors:
             messages.error(request, "Add a reason for the days marked in red.")
         else:
             with transaction.atomic():
-                for d, free, reason, notable in plan:
-                    Availability.objects.update_or_create(provider=request.user, day=d["day"], defaults={"free": free, "reason": reason if notable else ""})
-                    if not free and d["state"] == "booked":
-                        for b in Booking.objects.filter(provider=request.user, status__in=BUSY, start__date=d["day"]).select_related("client"):
+                for d, free, reason, notable, t1, t2, clash in plan:
+                    Availability.objects.update_or_create(provider=request.user, day=d["day"], defaults={"free": free, "reason": reason if notable else "", "from_time": t1, "to_time": t2})
+                    if (not free and d["state"] == "booked") or clash:
+                        for b in clash or Booking.objects.filter(provider=request.user, status__in=BUSY, start__date=d["day"]).select_related("client"):
                             notify(b.client, f"{request.user.get_full_name() or request.user.username} changed their availability on {d['day']:%a, %-d %b}. Reason: {reason}. Open My bookings to message them or cancel.", reverse("bookings:mine"))
             messages.success(request, "Calendar saved. Clients can see it now.")
             return redirect(f"{reverse('calendar')}?week={week.isoformat()}")
@@ -95,6 +123,8 @@ def calendar(request):
         d["error"] = errors.get(key, "")
         d.setdefault("post_free", d["free"] if d["free"] is not None else d["day"].weekday() < 5)  # a new week starts as Monday to Friday free
         d.setdefault("post_reason", "")
+        d.setdefault("post_from", d["from"].strftime("%H:%M") if d["from"] else "")
+        d.setdefault("post_to", d["to"].strftime("%H:%M") if d["to"] else "")
     nxt = week + timedelta(weeks=1)
     return render(request, "accounts/calendar.html", {"shown": shown, "week": week, "prev": week - timedelta(weeks=1) if week > this_week else None, "next": nxt if nxt <= this_week + timedelta(weeks=8) else None,
                                                       "confirmed": week_confirmed(request.user, week), "is_current": week == this_week})

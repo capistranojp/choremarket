@@ -125,8 +125,13 @@ class Booking(models.Model):
         ).exclude(pk=self.pk)
         if clash.exists():
             raise ValidationError("The provider is already booked at that time. Please pick another slot.")
-        if not self.pk and self.provider.availability.filter(day=timezone.localtime(self.start).date(), free=False).exists():
-            raise ValidationError("The provider marked that day as not available. Check their calendar for a free day.")
+        if not self.pk:
+            s, e = timezone.localtime(self.start), timezone.localtime(self.end)
+            row = self.provider.availability.filter(day=s.date()).first()
+            if row and not row.free:
+                raise ValidationError("The provider marked that day as not available. Check their calendar for a free day.")
+            if row and row.from_time and row.to_time and (s.time() < row.from_time or e.date() != s.date() or e.time() > row.to_time):
+                raise ValidationError(f"The provider is only free {row.from_time:%-I:%M %p} to {row.to_time:%-I:%M %p} that day. Pick a time inside those hours.")
 
     def save(self, *args, **kwargs):
         self.full_clean()
@@ -135,6 +140,19 @@ class Booking(models.Model):
 
 class Review(models.Model):
     booking = models.OneToOneField(Booking, on_delete=models.CASCADE, related_name="review")
+    rating = models.PositiveSmallIntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)])
+    comment = models.TextField(blank=True)
+    created = models.DateTimeField(auto_now_add=True)
+
+    def clean(self):
+        if self.booking.status != Booking.Status.COMPLETED:
+            raise ValidationError("Only completed bookings can be reviewed.")
+
+
+class ClientReview(models.Model):
+    """The provider's rating of the client after a completed job. The client's rating of the provider is Review."""
+
+    booking = models.OneToOneField(Booking, on_delete=models.CASCADE, related_name="client_review")
     rating = models.PositiveSmallIntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)])
     comment = models.TextField(blank=True)
     created = models.DateTimeField(auto_now_add=True)

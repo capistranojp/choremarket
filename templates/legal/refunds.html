@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Refund policy · {{ SITE_NAME }}{% endblock %}
+{% block content %}<article class="col-lg-8 mx-auto card p-4">
+<h1 class="h2">Refund policy</h1>
+<p class="text-muted small">Last updated 2 December 2026. This page is a plain-language description of how {{ SITE_NAME }} works. It is not legal advice.</p>
+<h2 class="h5 mt-3">How the money is held</h2>
+<p>When you ask for a booking or a provider accepts your job post, the price is held from your wallet. Nobody is paid until the job is done. A held amount either goes back to you or is released to the provider, as below.</p>
+<h2 class="h5 mt-3">You get everything back when</h2>
+<ul><li>the provider declines your request (they must give a reason);</li><li>nobody accepts your request in time and it expires;</li><li>you cancel a request nobody has accepted yet;</li><li>you cancel an accepted job at least 24 hours before it starts;</li><li>our team decides a dispute in your favour.</li></ul>
+<h2 class="h5 mt-3">Cancelling late</h2>
+<p>If you cancel an accepted job less than 24 hours before it starts, {{ SITE_NAME }} pays the provider 20% of the price for the time they kept free, and the rest comes back to you. The app shows the exact amount before you confirm. Once a job has started it can't be cancelled; use Report a problem instead.</p>
+<h2 class="h5 mt-3">When something goes wrong</h2>
+<p>Either person can report a problem on an active job. Our team reads the chat, the before and after photos and the reports, then decides: refund the client, pay the provider, or split the amount. The decision and the reason appear on the booking. Add photos and details early, because they decide the outcome.</p>
+<h2 class="h5 mt-3">What we keep</h2>
+<p>{{ SITE_NAME }}'s fee ({{ PLATFORM_FEE_PERCENT }}%) is taken from the provider's earnings only on jobs that are completed or paid out after a dispute. We don't charge a fee on money that is refunded to you.</p>
+<h2 class="h5 mt-3">Top-ups and payouts</h2>
+<p>{% if DEMO_MODE %}In this demo the wallet and payments are simulated, so no real money moves. {% endif %}Money you add to your wallet stays yours until it is held for a booking. Providers can ask to take their earnings out (there is a minimum amount), and a payout request is reviewed by our team.</p>
+<h2 class="h5 mt-3">Receipts</h2>
+<p>Every completed job has a receipt with a unique reference number (it starts with EH). Keep it if you need to ask us about a payment.</p>
+{% if SUPPORT_EMAIL %}<p class="mb-0">Questions about a refund: <a href="mailto:{{ SUPPORT_EMAIL }}">{{ SUPPORT_EMAIL }}</a></p>{% endif %}
+</article>{% endblock %}

@@ -6,6 +6,7 @@ from django.core.files.base import ContentFile
 from PIL import Image, ImageOps
 
 from django.utils import timezone
+from django.utils.safestring import mark_safe
 
 from . import phone
 from .models import MIN_AGE, ProfilePost, ProviderProfile, User
@@ -31,6 +32,8 @@ def clean_number(raw, exclude=None):
 
 
 class SignupForm(UserCreationForm):
+    agree = forms.BooleanField(required=True, label=mark_safe('I agree to the <a href="/terms/" target="_blank" rel="noopener">Terms of use</a> and the <a href="/privacy/" target="_blank" rel="noopener">Privacy policy</a>, and I consent to my details being used as they describe.'),
+                               error_messages={"required": "Tick the box to agree to the Terms and Privacy policy."})
     birth_date = forms.DateField(label="Date of birth", widget=forms.DateInput(attrs={"type": "date"}), help_text="Clients must be 13 or older, service providers 18 or older. Only your age is shown to others.")
 
     class Meta:
@@ -58,7 +61,10 @@ class SignupForm(UserCreationForm):
         return data
 
     def save(self, commit=True):
-        user = super().save(commit)
+        user = super().save(commit=False)
+        user.terms_accepted_at = timezone.now()
+        if commit:
+            user.save()
         if commit and user.is_provider:
             ProviderProfile.objects.create(user=user)  # stays unapproved until an admin approves
         return user
@@ -78,6 +84,7 @@ class ProfileForm(forms.Form):
     city = forms.CharField(max_length=80, required=False)
     latitude = forms.FloatField(required=False, min_value=-90, max_value=90, widget=forms.HiddenInput)
     longitude = forms.FloatField(required=False, min_value=-180, max_value=180, widget=forms.HiddenInput)
+    id_consent = forms.BooleanField(required=False, label="I agree that the team can look at my ID photo to check who I am. It is kept private and deleted once they decide.")
     id_photo = forms.ImageField(required=False, label="Photo of a government ID", help_text="Only our team sees it, to check who you are before approving you. It is deleted once we decide. JPG or PNG, up to 5 MB.")
 
     def __init__(self, *args, user, **kwargs):
@@ -88,7 +95,7 @@ class ProfileForm(forms.Form):
         if self.profile:
             self.initial.update(bio=self.profile.bio, city=self.profile.city, latitude=self.profile.latitude, longitude=self.profile.longitude)
         else:
-            for name in ("bio", "city", "latitude", "longitude", "id_photo"):
+            for name in ("bio", "city", "latitude", "longitude", "id_photo", "id_consent"):
                 del self.fields[name]
 
     def clean_phone(self):
@@ -110,6 +117,8 @@ class ProfileForm(forms.Form):
 
     def clean(self):
         data = super().clean()
+        if data.get("id_photo") and not data.get("id_consent"):
+            self.add_error("id_consent", "Tick the box to agree before uploading your ID.")
         if (data.get("latitude") is None) != (data.get("longitude") is None):
             raise forms.ValidationError("Pick a point on the map, not just half of one.")
         return data

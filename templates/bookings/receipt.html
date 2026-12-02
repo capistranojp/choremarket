@@ -18,6 +18,6 @@
     {% if fee %}<tr><td>Platform fee</td><td class="text-end">−₱{{ fee|floatformat:2 }}</td></tr>{% endif %}
     <tr class="fw-semibold"><td>Paid to the provider</td><td class="text-end">₱{{ provider_gets|floatformat:2 }}</td></tr></tbody></table>
   <p class="text-muted small mb-3">Keep this number if you need to contact us about this job.</p>
-  <button class="btn btn-outline-primary align-self-start d-print-none" type="button" onclick="window.print()" title="Print" aria-label="Print"><i class="bi bi-printer" aria-hidden="true"></i></button>
+  <button class="btn btn-outline-primary align-self-start d-print-none" type="button" data-print title="Print" aria-label="Print"><i class="bi bi-printer" aria-hidden="true"></i><span class="ms-2">Print</span></button>
 </div>
 {% endblock %}

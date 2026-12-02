@@ -10,7 +10,11 @@ from . import cron
 urlpatterns = [
     path("terms/", TemplateView.as_view(template_name="legal/terms.html"), name="terms"),
     path("privacy/", TemplateView.as_view(template_name="legal/privacy.html"), name="privacy"),
+    path("refunds/", TemplateView.as_view(template_name="legal/refunds.html"), name="refunds"),
+    path("cookies/", TemplateView.as_view(template_name="legal/cookies.html"), name="cookies"),
+    path("about/", TemplateView.as_view(template_name="legal/about.html"), name="about"),
     path("cron/expire/", cron.expire),
+    path("healthz", cron.healthz),
     path("admin/", admin.site.urls),
     path("accounts/", include("accounts.urls")),
     path("payments/", include("payments.urls")),

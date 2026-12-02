@@ -2,11 +2,11 @@
 {% block title %}My services · {{ SITE_NAME }}{% endblock %}
 {% block content %}
 {% if not user.provider_profile.approved %}<div class="alert alert-warning">Your account is waiting for admin approval. Your services will not be listed until then.{% if not user.provider_profile.id_photo %} <strong>Next step:</strong> add a photo of a government ID on your <a href="{% url 'profile' %}" hx-boost="false">profile</a> so we can check it.{% endif %}</div>{% endif %}
-<div class="d-flex justify-content-between align-items-center mb-4"><h1 class="mb-0">My services</h1><a class="btn btn-primary" href="{% url 'service_new' %}" title="Add a service" aria-label="Add a service"><i class="bi bi-plus-lg" aria-hidden="true"></i></a></div>
+<div class="d-flex justify-content-between align-items-center mb-4"><h1 class="mb-0">My services</h1><a class="btn btn-primary" href="{% url 'service_new' %}" title="Add a service" aria-label="Add a service"><i class="bi bi-plus-lg" aria-hidden="true"></i><span class="ms-2">Add a service</span></a></div>
 <div class="d-grid gap-3">{% for s in services %}
   <div class="card p-3 d-flex flex-row justify-content-between align-items-center">
     <div><h2 class="h5 mb-1">{{ s.title }} {% if not s.active %}<span class="badge text-bg-secondary">Hidden</span>{% endif %}</h2>
       <p class="text-muted mb-0">{{ s.category }} · {% for p in s.packages.all %}{{ p.name }} ₱{{ p.price|floatformat:0 }}{% if not forloop.last %}, {% endif %}{% empty %}no packages yet{% endfor %}</p></div>
-    <a class="btn btn-outline-primary" href="{% url 'service_edit' s.pk %}" title="Edit" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a></div>
+    <a class="btn btn-outline-primary" href="{% url 'service_edit' s.pk %}" title="Edit" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i><span class="ms-2">Edit</span></a></div>
 {% empty %}<p class="text-muted">You have not added any services yet.</p>{% endfor %}</div>
 {% endblock %}

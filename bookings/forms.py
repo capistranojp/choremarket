@@ -4,7 +4,7 @@ from django.utils import timezone
 from catalog import moderation
 from catalog.models import Category
 
-from .models import Booking, Dispute, JobPhoto, JobPost, Review, SafetyReport
+from .models import Booking, ClientReview, Dispute, JobPhoto, JobPost, Review, SafetyReport
 
 
 class BookingForm(forms.ModelForm):
@@ -25,6 +25,11 @@ class ReviewForm(forms.ModelForm):
         model = Review
         fields = ("rating", "comment")
         widgets = {"rating": forms.NumberInput(attrs={"min": 1, "max": 5})}
+
+
+class ClientReviewForm(ReviewForm):
+    class Meta(ReviewForm.Meta):
+        model = ClientReview
 
 
 class DisputeForm(forms.ModelForm):
