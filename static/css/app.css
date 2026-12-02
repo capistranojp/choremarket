@@ -1,3 +1,8 @@
+@font-face { font-family: "Poppins"; font-weight: 500; font-style: normal; font-display: swap; src: url("../fonts/poppins-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-weight: 600; font-style: normal; font-display: swap; src: url("../fonts/poppins-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-weight: 700; font-style: normal; font-display: swap; src: url("../fonts/poppins-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Open Sans"; font-weight: 400; font-style: normal; font-display: swap; src: url("../fonts/open-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Open Sans"; font-weight: 600; font-style: normal; font-display: swap; src: url("../fonts/open-sans-latin-600-normal.woff2") format("woff2"); }
 /* Brand tokens, from the style guide. Flat design: no shadows or gradients. */
 :root {
   --bs-primary: #1E40AF; --bs-primary-rgb: 30, 64, 175;
@@ -134,6 +139,7 @@ body { min-height: 100vh; }
 .cm-day { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px; border-radius: 10px; border: 1px solid var(--bs-border-color); background: #fff; text-align: center; min-width: 0; }
 .cm-day .bi { font-size: 1.1rem; }
 .cm-times { font-size: .62rem; line-height: 1.2; color: #991B1B; }
+.cm-free .cm-times { color: #166534; }
 .cm-free { background: #DCFCE7; border-color: #86EFAC; color: #166534; }
 .cm-booked { background: #FEE2E2; border-color: #FCA5A5; color: #991B1B; }
 .cm-off { background: #E2E8F0; color: #475569; }
@@ -178,3 +184,21 @@ html.cm-loading::before { content: ""; position: fixed; top: 0; left: 0; width: 
 .btn { min-width: 44px; }
 .btn .bi { font-size: 1.2rem; line-height: 1; }
 .btn-sm { min-width: 36px; }
+
+.cm-cookie { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 1500; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border-radius: 12px; background: #0F172A; color: #F8FAFC; box-shadow: 0 8px 24px rgba(15, 23, 42, .3); font-size: .9rem; }
+.cm-cookie[hidden] { display: none; }
+.cm-cookie a { color: #BFDBFE; }
+@media (max-width: 767.98px) { .cm-cookie { bottom: 72px; } }
+@media (min-width: 768px) { .cm-cookie { left: auto; max-width: 520px; } }
+.cm-footer { flex-wrap: wrap; }
+
+.cm-skip { position: fixed; top: 8px; left: 8px; z-index: 3000; padding: 8px 14px; background: #fff; border: 2px solid #1E40AF; border-radius: 8px; }
+main:focus { outline: none; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+/* a11y: AA contrast on the default Bootstrap red / Leaflet link */
+.btn-outline-danger { --bs-btn-color: #b02a37; --bs-btn-border-color: #b02a37; --bs-btn-hover-bg: #b02a37; --bs-btn-hover-border-color: #b02a37; --bs-btn-active-bg: #b02a37; }
+.text-danger { color: #b02a37 !important; }
+.leaflet-container .leaflet-control-attribution a { color: #0b4fa3; text-decoration: underline; }
+/* loading placeholders (notification panel) */
+.cm-skel { height: 14px; border-radius: 6px; background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%); background-size: 200% 100%; animation: cm-shimmer 1.2s linear infinite; }
+@keyframes cm-shimmer { to { background-position: -200% 0; } }

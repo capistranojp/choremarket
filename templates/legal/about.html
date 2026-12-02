@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}About, contact and credits · {{ SITE_NAME }}{% endblock %}
+{% block content %}<article class="col-lg-8 mx-auto card p-4">
+<h1 class="h2">About, contact and credits</h1>
+<h2 class="h5 mt-3">Who runs {{ SITE_NAME }}</h2>
+{% if BUSINESS_NAME %}<dl class="row mb-0"><dt class="col-sm-4">Business name</dt><dd class="col-sm-8">{{ BUSINESS_NAME }}</dd>{% if BUSINESS_REGISTRATION %}<dt class="col-sm-4">DTI / SEC number</dt><dd class="col-sm-8">{{ BUSINESS_REGISTRATION }}</dd>{% endif %}{% if BUSINESS_ADDRESS %}<dt class="col-sm-4">Address</dt><dd class="col-sm-8">{{ BUSINESS_ADDRESS }}</dd>{% endif %}{% if SUPPORT_EMAIL %}<dt class="col-sm-4">Email</dt><dd class="col-sm-8"><a href="mailto:{{ SUPPORT_EMAIL }}">{{ SUPPORT_EMAIL }}</a></dd>{% endif %}</dl>
+{% else %}<p>{{ SITE_NAME }} is a student capstone project (course PELEC202). It is not a registered business yet{% if DEMO_MODE %}, and in this demo the payments and text messages are simulated{% endif %}. Please don't rely on it for real jobs or real money.{% if SUPPORT_EMAIL %} Contact: <a href="mailto:{{ SUPPORT_EMAIL }}">{{ SUPPORT_EMAIL }}</a>.{% endif %}</p>{% endif %}
+<h2 class="h5 mt-4">Reviews and ratings</h2>
+<p>Only the two people on a completed job can review each other, one review each per job. We remove reviews that are fake, paid for, or abusive. We don't write or edit reviews. If you see one that looks fake, use the report button or contact us.</p>
+<h2 class="h5 mt-4">Pictures and copyright</h2>
+<p>The logo and screens are our own. Pictures that people upload belong to them, and by uploading you confirm you own the picture or have permission to use it. If something is yours and shouldn't be here, tell us{% if SUPPORT_EMAIL %} at <a href="mailto:{{ SUPPORT_EMAIL }}">{{ SUPPORT_EMAIL }}</a>{% endif %} and we'll take it down.</p>
+<h2 class="h5 mt-4">Credits and licences</h2>
+<ul class="mb-0"><li><a href="https://getbootstrap.com" rel="noopener">Bootstrap</a> 5.3.3 and <a href="https://icons.getbootstrap.com" rel="noopener">Bootstrap Icons</a> 1.11.3: MIT licence.</li>
+<li><a href="https://htmx.org" rel="noopener">htmx</a> 2.0.4 and <a href="https://leafletjs.com" rel="noopener">Leaflet</a> 1.9.4: BSD 2-Clause licence.</li>
+<li>Poppins and Open Sans fonts (via Fontsource): SIL Open Font Licence 1.1.</li>
+<li>Map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a>, ODbL licence.</li></ul>
+<p class="small text-muted mt-2 mb-0">The full licence texts are in the <code>static/vendor</code> and <code>static/fonts</code> folders of the source code.</p>
+</article>{% endblock %}

@@ -3,5 +3,5 @@
     <p class="mb-1 text-muted">{{ p.category }} · {{ p.start|date:"D, j M Y · g:i A" }} · {{ p.duration_minutes }} min{% if p.distance is not None %} · about {{ p.distance|floatformat:0 }} km away{% endif %}</p>
     <p class="mb-2">{{ p.description|truncatechars:240 }}</p>
     <p class="mb-0 fw-semibold">₱{{ p.budget|floatformat:0 }}{% if PLATFORM_FEE_PERCENT != "0" %} <span class="text-muted fw-normal small">· you receive ₱{{ p.provider_gets|floatformat:2 }} after the {{ PLATFORM_FEE_PERCENT }}% platform fee</span>{% endif %}</p></div>
-  {% if can_accept %}<form method="post" action="{% url 'bookings:post_accept' p.pk %}">{% csrf_token %}<button class="btn btn-primary" title="Accept job" aria-label="Accept job"><i class="bi bi-check-lg" aria-hidden="true"></i></button></form>
+  {% if can_accept %}<form method="post" action="{% url 'bookings:post_accept' p.pk %}">{% csrf_token %}<button class="btn btn-primary" title="Accept job" aria-label="Accept job"><i class="bi bi-check-lg" aria-hidden="true"></i><span class="ms-2">Accept job</span></button></form>
   {% else %}<span class="small text-muted text-end flex-shrink-0" style="max-width:8rem">{% if no_pin %}Add your service area to accept{% else %}Outside your service area{% endif %}</span>{% endif %}</div></div>

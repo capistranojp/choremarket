@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Cookie policy · {{ SITE_NAME }}{% endblock %}
+{% block content %}<article class="col-lg-8 mx-auto card p-4">
+<h1 class="h2">Cookie policy</h1>
+<p class="text-muted small">Last updated 2 December 2026. This page is a plain-language description of how {{ SITE_NAME }} works. It is not legal advice.</p>
+<h2 class="h5 mt-3">What we use</h2>
+<p>{{ SITE_NAME }} uses only the cookies it needs to work:</p>
+<ul><li><strong>Session cookie</strong>: keeps you signed in.</li><li><strong>CSRF cookie</strong>: protects forms from being submitted by other websites.</li></ul>
+<p>Both are set by {{ SITE_NAME }} itself, expire on their own, and are never used to follow you around other sites.</p>
+<h2 class="h5 mt-3">What we don't use</h2>
+<p>No advertising cookies, no analytics or tracking tools, no social media buttons and no outside fonts or scripts. The site's fonts, icons and code are served from {{ SITE_NAME }}'s own server.</p>
+<h2 class="h5 mt-3">Maps</h2>
+<p>Pages with a map (your service area, posting a job) load map pictures from OpenStreetMap's servers. OpenStreetMap can see your IP address and the area you are looking at, like any website would. Nothing else is shared.</p>
+<h2 class="h5 mt-3">Your choice</h2>
+<p>You can block or delete cookies in your browser, but you then can't stay signed in. If we ever add analytics or other optional cookies, we will ask first and update this page.</p>
+</article>{% endblock %}

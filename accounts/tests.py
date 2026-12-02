@@ -106,12 +106,48 @@ class PhoneVerificationTests(TestCase):
 
     def test_signup_requires_a_valid_phone_and_leads_to_verification(self):
         self.client.logout()
-        data = {"username": "zed", "first_name": "Z", "last_name": "Z", "email": "zed@example.com", "role": "client", "birth_date": "2000-01-01", "password1": "Str0ng-pass-99", "password2": "Str0ng-pass-99"}
+        data = {"username": "zed", "first_name": "Z", "last_name": "Z", "email": "zed@example.com", "role": "client", "birth_date": "2000-01-01", "agree": "on", "password1": "Str0ng-pass-99", "password2": "Str0ng-pass-99"}
         self.assertContains(self.client.post(reverse("signup"), {**data, "phone": ""}), "required")
         self.assertContains(self.client.post(reverse("signup"), {**data, "phone": "12"}), "Enter a phone number")
         r = self.client.post(reverse("signup"), {**data, "phone": "0918 555 1212"})
         self.assertRedirects(r, reverse("verify_phone"))
         self.assertEqual(User.objects.get(username="zed").phone, "+639185551212")
+
+
+class ConsentAndLoggingTests(TestCase):
+    data = {"username": "zed", "first_name": "Z", "last_name": "Z", "email": "zed@example.com", "role": "client", "birth_date": "2000-01-01", "phone": "0918 555 1212", "password1": "Str0ng-pass-99", "password2": "Str0ng-pass-99"}
+
+    def test_signup_needs_the_terms_box_and_records_when_it_was_ticked(self):
+        self.assertEqual(self.client.post(reverse("signup"), self.data).status_code, 200)
+        self.assertFalse(User.objects.filter(username="zed").exists())
+        self.client.post(reverse("signup"), {**self.data, "agree": "on"})
+        self.assertIsNotNone(User.objects.get(username="zed").terms_accepted_at)
+
+    @staticmethod
+    def png():
+        from PIL import Image
+        buf = io.BytesIO()
+        Image.new("RGB", (4, 4), "white").save(buf, "PNG")
+        return buf.getvalue()
+
+    def test_id_photo_needs_consent(self):
+        from accounts.forms import ProfileForm
+        from .models import ProviderProfile
+        u = User.objects.create_user("pro", password="x", role="provider")
+        ProviderProfile.objects.create(user=u)
+        f = ProfileForm({"first_name": "P", "last_name": "P", "email": "p@example.com"}, {"id_photo": SimpleUploadedFile("id.png", self.png(), "image/png")}, user=u)
+        self.assertIn("id_consent", f.errors)
+
+    @override_settings(DEBUG=False, DEMO_MODE=False)
+    def test_sms_text_is_not_logged_outside_development(self):
+        from io import StringIO
+        from contextlib import redirect_stdout
+        from accounts.phone import console_sms
+        out = StringIO()
+        with redirect_stdout(out):
+            console_sms("+639171234567", "Your code: 123456")
+        self.assertNotIn("123456", out.getvalue())
+        self.assertNotIn("9171234567", out.getvalue())
 
 
 class ThrottleTests(TestCase):
@@ -314,7 +350,7 @@ class PasswordResetTests(TestCase):
 
     def test_login_page_links_to_it_and_signup_needs_an_email(self):
         self.assertContains(self.client.get(reverse("login")), reverse("password_reset"))
-        data = {"username": "zed", "first_name": "Z", "last_name": "Z", "email": "", "phone": "0918 555 1212", "role": "client", "birth_date": "2000-01-01", "password1": "Str0ng-pass-99", "password2": "Str0ng-pass-99"}
+        data = {"username": "zed", "first_name": "Z", "last_name": "Z", "email": "", "phone": "0918 555 1212", "role": "client", "birth_date": "2000-01-01", "agree": "on", "password1": "Str0ng-pass-99", "password2": "Str0ng-pass-99"}
         self.assertContains(self.client.post(reverse("signup"), data), "required")
 
     def test_people_without_an_email_can_add_one_on_their_profile(self):
@@ -335,7 +371,7 @@ class EmailVerificationTests(TestCase):
 
     def test_signup_sends_a_link_and_clicking_it_confirms(self):
         self.client.logout()
-        data = {"username": "zed", "first_name": "Z", "last_name": "Z", "email": "zed@example.com", "phone": "0918 555 1212", "role": "client", "birth_date": "2000-01-01", "password1": "Str0ng-pass-99", "password2": "Str0ng-pass-99"}
+        data = {"username": "zed", "first_name": "Z", "last_name": "Z", "email": "zed@example.com", "phone": "0918 555 1212", "role": "client", "birth_date": "2000-01-01", "agree": "on", "password1": "Str0ng-pass-99", "password2": "Str0ng-pass-99"}
         self.client.post(reverse("signup"), data)
         zed = User.objects.get(username="zed")
         self.assertFalse(zed.email_verified)

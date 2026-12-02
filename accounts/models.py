@@ -23,6 +23,7 @@ class User(AbstractUser):
     phone = models.CharField(max_length=20, blank=True)  # masked until a booking is accepted
     avatar = models.ImageField(upload_to=avatar_path, blank=True)  # profile picture, 256 px square
     avatar_approved = models.BooleanField(default=False, editable=False)  # other people see it only after an admin approves it
+    terms_accepted_at = models.DateTimeField(null=True, blank=True)  # when they ticked the box agreeing to the Terms and Privacy policy
     birth_date = models.DateField(null=True, blank=True)  # only the age is ever shown; clients must be 13+, providers 18+
     gender = models.CharField(max_length=10, blank=True, choices=[("female", "Female"), ("male", "Male"), ("other", "Other")])
     education = models.CharField(max_length=150, blank=True)
@@ -111,6 +112,8 @@ class Availability(models.Model):
     day = models.DateField()
     free = models.BooleanField()
     reason = models.CharField(max_length=200, blank=True)  # required whenever a day that was already set is changed
+    from_time = models.TimeField(null=True, blank=True)  # working hours on a free day; empty = the whole day
+    to_time = models.TimeField(null=True, blank=True)
     updated = models.DateTimeField(auto_now=True)
 
     class Meta:

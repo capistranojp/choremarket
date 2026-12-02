@@ -4,13 +4,13 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
   <h1 class="h3 mb-0">My calendar</h1>
   <div class="d-flex align-items-center gap-2">
-    {% if prev %}<a class="btn btn-outline-primary" href="?week={{ prev|date:'Y-m-d' }}" title="Earlier week" aria-label="Earlier week"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>{% endif %}
+    {% if prev %}<a class="btn btn-outline-primary" href="?week={{ prev|date:'Y-m-d' }}" title="Earlier week" aria-label="Earlier week"><i class="bi bi-chevron-left" aria-hidden="true"></i><span class="ms-2">Earlier</span></a>{% endif %}
     <strong>{{ week|date:"j M" }} – {{ shown.6.day|date:"j M Y" }}</strong>
-    {% if next %}<a class="btn btn-outline-primary" href="?week={{ next|date:'Y-m-d' }}" title="Later week" aria-label="Later week"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>{% endif %}
+    {% if next %}<a class="btn btn-outline-primary" href="?week={{ next|date:'Y-m-d' }}" title="Later week" aria-label="Later week"><i class="bi bi-chevron-right" aria-hidden="true"></i><span class="ms-2">Later</span></a>{% endif %}
   </div>
 </div>
 {% if not confirmed %}<div class="alert alert-warning">{% if is_current %}<strong>Required every week:</strong> {% endif %}Check the days below and press save, so clients know when you can be booked.</div>{% else %}<div class="alert alert-success"><i class="bi bi-check-circle" aria-hidden="true"></i> This week is up to date. You can still change a day if something comes up.</div>{% endif %}
-<p class="text-muted small">Clients see this calendar on your page. A day with an accepted booking shows as booked by itself. If you change a day you already set, or cancel out of a booked day, you must say why. Clients with a booking that day are told.</p>
+<p class="text-muted small">Clients see this calendar on your page. On a free day you can set the hours you work; leave them empty for the whole day. A day with an accepted booking shows as booked by itself. If you change a day you already set, or cancel out of a booked day, you must say why. Clients with a booking that day are told.</p>
 <form method="post" hx-boost="false">{% csrf_token %}
 <div class="row g-3">{% for d in shown %}
   <div class="col-md-6 col-xl-4"><div class="card p-3 h-100 {% if d.error %}border-danger{% endif %}">
@@ -20,6 +20,7 @@
       <input class="btn-check" type="radio" name="day-{{ d.day|date:'Y-m-d' }}" id="f{{ forloop.counter }}" value="free" {% if d.post_free %}checked{% endif %} {% if d.past %}disabled{% endif %}><label class="btn btn-outline-success" for="f{{ forloop.counter }}" title="Free" ><i class="bi bi-check-circle" aria-hidden="true"></i><span class="ms-1">Free</span></label>
       <input class="btn-check" type="radio" name="day-{{ d.day|date:'Y-m-d' }}" id="o{{ forloop.counter }}" value="off" {% if not d.post_free %}checked{% endif %} {% if d.past %}disabled{% endif %}><label class="btn btn-outline-secondary" for="o{{ forloop.counter }}" title="Not available"><i class="bi bi-dash-circle" aria-hidden="true"></i><span class="ms-1">Off</span></label>
     </div>
+    <div class="d-flex align-items-center gap-2 mb-2 small"><label class="text-muted" for="from{{ forloop.counter }}">From</label><input class="form-control form-control-sm" type="time" id="from{{ forloop.counter }}" name="from-{{ d.day|date:'Y-m-d' }}" value="{{ d.post_from }}" {% if d.past %}disabled{% endif %}><label class="text-muted" for="to{{ forloop.counter }}">to</label><input class="form-control form-control-sm" type="time" id="to{{ forloop.counter }}" name="to-{{ d.day|date:'Y-m-d' }}" value="{{ d.post_to }}" {% if d.past %}disabled{% endif %}></div>
     <input class="form-control form-control-sm" name="reason-{{ d.day|date:'Y-m-d' }}" maxlength="200" placeholder="Reason, if you change a day" aria-label="Reason for {{ d.day|date:'l j M' }}" value="{{ d.post_reason|default:d.reason }}" {% if d.past %}disabled{% endif %}>
     {% if d.error %}<div class="text-danger small mt-1" role="alert">{{ d.error }}</div>{% endif %}
   </div></div>{% endfor %}</div>

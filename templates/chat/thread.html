@@ -1,22 +1,12 @@
 {% extends "chat/layout.html" %}
 {% block pane %}
 <header class="cm-chat-head">
-  <a class="btn btn-sm d-md-none" href="{% url 'chat:inbox' %}" title="All messages" aria-label="All messages"><i class="bi bi-arrow-left" aria-hidden="true"></i></a>
+  <a class="btn btn-sm d-md-none" href="{% url 'chat:inbox' %}" title="All messages" aria-label="All messages"><i class="bi bi-arrow-left" aria-hidden="true"></i><span class="ms-2">Messages</span></a>
   <a class="d-flex align-items-center gap-2 text-decoration-none text-body flex-grow-1 min-w-0" href="{% url 'person' other.pk %}" title="See their profile" aria-label="See {{ other.get_full_name|default:other.username }}'s profile">{% include "_avatar.html" with u=other size=40 %}<span class="text-truncate"><strong>{{ other.get_full_name|default:other.username }}</strong>{% if booking %}<small class="d-block text-muted text-truncate">{{ booking.title }} · {{ booking.start|date:"D, j M · g:i A" }}</small>{% else %}<small class="d-block text-muted">{% if other.is_provider %}Service provider{% else %}Client{% endif %}</small>{% endif %}</span></a>
-  {% if booking %}<a class="btn btn-sm btn-outline-primary" href="{% url 'bookings:photos' booking.pk %}" title="Photos" aria-label="Photos"><i class="bi bi-camera" aria-hidden="true"></i></a>{% if booking.status == "confirmed" or booking.status == "in_progress" %}<a class="btn btn-sm btn-outline-danger" href="{% url 'bookings:safety' booking.pk %}" title="I need help" aria-label="I need help"><i class="bi bi-life-preserver" aria-hidden="true"></i></a>{% endif %}{% endif %}
+  {% if booking %}<a class="btn btn-sm btn-outline-primary" href="{% url 'bookings:photos' booking.pk %}" title="Photos" aria-label="Photos"><i class="bi bi-camera" aria-hidden="true"></i><span class="ms-2">Photos</span></a>{% if booking.status == "confirmed" or booking.status == "in_progress" %}<a class="btn btn-sm btn-outline-danger" href="{% url 'bookings:safety' booking.pk %}" title="I need help" aria-label="I need help"><i class="bi bi-life-preserver" aria-hidden="true"></i><span class="ms-2">I need help</span></a>{% endif %}{% endif %}
 </header>
-<div class="cm-chat-body" id="messages" hx-get="{{ poll_url }}" hx-trigger="every 3s [!document.hidden]" hx-swap="innerHTML">{% include "chat/_messages.html" %}</div>
+<div class="cm-chat-body" id="messages" hx-get="{{ poll_url }}" hx-trigger="every 3s" data-poll hx-swap="innerHTML">{% include "chat/_messages.html" %}</div>
 {% if can_send %}
-<form class="cm-chat-form" method="post">{% csrf_token %}<div class="flex-grow-1">{{ form.body }}{% for e in form.body.errors %}<div class="text-danger small mt-1" role="alert">{{ e }}</div>{% endfor %}</div><button class="btn btn-primary rounded-circle" title="Send" aria-label="Send"><i class="bi bi-send-fill" aria-hidden="true"></i></button></form>
+<form class="cm-chat-form" method="post">{% csrf_token %}<div class="flex-grow-1">{{ form.body }}{% for e in form.body.errors %}<div class="text-danger small mt-1" role="alert">{{ e }}</div>{% endfor %}</div><button class="btn btn-primary" title="Send" aria-label="Send"><i class="bi bi-send-fill" aria-hidden="true"></i><span class="ms-2">Send</span></button></form>
 {% else %}<p class="text-muted text-center p-3 mb-0">This job is finished, so the conversation is read-only.</p>{% endif %}
-<script>
-(function () {
-  var box = document.getElementById("messages");
-  if (!box) return;
-  box.scrollTop = box.scrollHeight;
-  // Stay at the bottom when new messages arrive, unless the person scrolled up to read.
-  box.addEventListener("htmx:beforeSwap", function () { box.dataset.stick = (box.scrollHeight - box.scrollTop - box.clientHeight < 80) ? "1" : ""; });
-  box.addEventListener("htmx:afterSwap", function () { if (box.dataset.stick) box.scrollTop = box.scrollHeight; });
-})();
-</script>
 {% endblock %}

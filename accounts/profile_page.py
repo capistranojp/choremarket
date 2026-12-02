@@ -10,7 +10,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from bookings.models import Booking, Dispute, Review
+from bookings.models import Booking, ClientReview, Dispute, Review
 from catalog.views import listed_services
 from notifications.service import notify
 
@@ -23,13 +23,16 @@ def show(request, person):
     """Render the profile of `person` (already checked: the viewer may see it)."""
     provider = person.is_provider
     mine = Booking.objects.filter(provider=person) if provider else Booking.objects.filter(client=person)
-    reviews = Review.objects.filter(booking__provider=person) if provider else Review.objects.filter(booking__client=person)
+    # Reviews received (a provider's come from clients, a client's from providers) and the ones this person wrote.
+    received = Review.objects.filter(booking__provider=person) if provider else ClientReview.objects.filter(booking__client=person)
+    written = ClientReview.objects.filter(booking__provider=person) if provider else Review.objects.filter(booking__client=person)
     ctx = {
         "p": person, "own": request.user == person,
-        "stats": reviews.aggregate(rating=Avg("rating"), n=Count("id")),
-        "recent_reviews": reviews.select_related("booking__client", "booking__provider").order_by("-created")[:5],
+        "stats": received.aggregate(rating=Avg("rating"), n=Count("id")),
+        "recent_reviews": received.select_related("booking__client", "booking__provider").order_by("-created")[:5],
+        "written_reviews": written.select_related("booking__client", "booking__provider").order_by("-created")[:5],
         # Finished jobs, and jobs that ended in a dispute: a bad outcome stays visible.
-        "jobs": mine.filter(Q(status="completed") | Q(dispute__outcome__in=Dispute.Outcome.values)).select_related("review", "dispute").order_by("-start")[:3],
+        "jobs": mine.filter(Q(status="completed") | Q(dispute__outcome__in=Dispute.Outcome.values)).select_related("review", "client_review", "dispute").order_by("-start")[:3],
         "post": getattr(person, "profile_post", None), "post_form": PostForm(instance=getattr(person, "profile_post", None)) if request.user == person else None,
         "reported": PostReport.objects.filter(post__user=person, reporter=request.user).exists() if request.user.is_authenticated else False,
     }

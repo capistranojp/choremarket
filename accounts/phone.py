@@ -29,7 +29,11 @@ def normalize(raw):
 def console_sms(number, text):
     # shortcut: no SMS provider is wired in, so messages are printed (development) or logged by the server. Point SMS_SENDER at a
     # function(number, text) that calls Twilio, Semaphore, etc. before real use.
-    print(f"[SMS to {number}] {text}")
+    # Codes are secrets: outside development and demo mode only a masked number is logged, never the text.
+    if settings.DEBUG or settings.DEMO_MODE:
+        print(f"[SMS to {number}] {text}")
+    else:
+        print(f"[SMS not sent: no provider set up] to {number[:4]}***{number[-2:]}")
 
 
 def send_sms(number, text):

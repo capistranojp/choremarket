@@ -9,7 +9,7 @@ import time
 SESSION_KEY = "staff_2fa_at"
 SESSION_HOURS = 12
 # Pages only staff use. Everything under these prefixes needs a verified code, on top of being logged in as staff.
-STAFF_PREFIXES = ("/admin/", "/accounts/dashboard/", "/accounts/providers/", "/accounts/audit/", "/accounts/safety/", "/accounts/posts/", "/accounts/users/", "/accounts/payouts/", "/bookings/disputes/")
+STAFF_PREFIXES = ("/admin/", "/accounts/dashboard/", "/accounts/providers/", "/accounts/audit/", "/accounts/reports/", "/accounts/safety/", "/accounts/posts/", "/accounts/users/", "/accounts/payouts/", "/bookings/disputes/")
 
 
 def new_secret():

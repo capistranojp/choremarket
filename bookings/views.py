@@ -23,8 +23,8 @@ from payments.fees import fee_for
 
 from decimal import Decimal, InvalidOperation
 
-from .forms import BookingForm, DisputeForm, DisputeResponseForm, ReviewForm
-from .models import Booking, Dispute, Review
+from .forms import BookingForm, ClientReviewForm, DisputeForm, DisputeResponseForm, ReviewForm
+from .models import Booking, ClientReview, Dispute, Review
 
 S = Booking.Status
 def who(user):
@@ -88,7 +88,7 @@ def mine(request):
         qs = Booking.objects.filter(provider=request.user)
     else:
         qs = Booking.objects.filter(client=request.user)
-    qs = qs.select_related("package", "provider", "client", "review", "dispute")
+    qs = qs.select_related("package", "provider", "client", "review", "client_review", "dispute")
     page, query = paginate(request, qs)
     ctx = {"bookings": page, "query": query, "blocker": Booking.overdue_for(request.user)}
     if request.user.is_provider:
@@ -217,6 +217,20 @@ def review(request, pk):
         form.save()
         return redirect("bookings:mine")
     return render(request, "bookings/review.html", {"form": form, "booking": booking})
+
+
+@login_required
+def rate_client(request, pk):
+    booking = get_object_or_404(Booking, pk=pk, provider=request.user, status=S.COMPLETED)
+    if ClientReview.objects.filter(booking=booking).exists():
+        messages.info(request, "You already rated this client.")
+        return redirect("bookings:mine")
+    form = ClientReviewForm(request.POST or None, instance=ClientReview(booking=booking))
+    if form.is_valid():
+        form.save()
+        notify(booking.client, f"{who(request.user)} rated you for {booking.title}.", reverse("person", args=[booking.client.pk]))
+        return redirect("bookings:mine")
+    return render(request, "bookings/review.html", {"form": form, "booking": booking, "client_side": True})
 
 
 @login_required

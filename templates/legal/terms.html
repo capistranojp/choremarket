@@ -13,8 +13,16 @@
 <p>When a provider accepts a job, the client gets a 6-digit code. Give it to the provider only after the work is done. If a job's code is not entered and no problem is reported within 12 hours after the scheduled end, both people cannot accept or create new jobs until the code is entered or a problem is reported.</p>
 <h2 class="h5 mt-3">Behaviour</h2>
 <p>Do not share phone numbers, emails or links in chat to take a job off the platform, harass anyone, post false jobs or reviews, or ask for services that are illegal or dangerous. Requests in the Other category are checked by our team before providers see them, and we may refuse or remove any request or listing that breaks these rules. In an emergency call your local emergency number first, then use the "I need help" button.</p>
+<h2 class="h5 mt-3">Reviews</h2>
+<p>Only the two people on a completed job can review each other, once per job. Reviews must be honest and about that job. Fake, paid-for or abusive reviews are not allowed and we remove them. See also the <a href="{% url 'refunds' %}">Refund policy</a>.</p>
+<h2 class="h5 mt-3">Your pictures and posts</h2>
+<p>You keep ownership of what you upload (profile pictures, profile post, job photos, listing photos). By uploading you confirm you own it or have permission to use it, that it is not offensive or misleading, and you let {{ SITE_NAME }} show it to the people it is meant for. Other users can report a profile post, and our team can remove anything that breaks these terms.</p>
 <h2 class="h5 mt-3">Problems and disputes</h2>
 <p>Either person can report a problem on an active job. Our team reviews the chat, photos and reports and decides whether the held money is refunded or paid. Our decision is final inside {{ SITE_NAME }}.</p>
+<h2 class="h5 mt-3">Who must be 13, 18 and older</h2>
+<p>Clients must be at least 13 years old. Service providers must be at least 18. Our team may ask for proof and close an account that gave a wrong date of birth.</p>
+<h2 class="h5 mt-3">Governing law</h2>
+<p>These terms follow the laws of the Republic of the Philippines.</p>
 <h2 class="h5 mt-3">Liability</h2>
 <p>{{ SITE_NAME }} does not guarantee the quality, safety or legality of any service and is not responsible for loss or damage caused by a client or provider, to the extent the law allows.</p>
 {% if SUPPORT_EMAIL %}<p class="mb-0">Questions: <a href="mailto:{{ SUPPORT_EMAIL }}">{{ SUPPORT_EMAIL }}</a></p>{% endif %}

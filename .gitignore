@@ -5,3 +5,6 @@ __pycache__/
 .venv/
 staticfiles/
 private/
+.env
+.env.*
+*.log
