@@ -9,76 +9,6 @@ Marketplace for chores and errands. Clients book approved providers; providers a
 **How a job runs:** request → provider accepts (payment held, client gets a code) → provider does the work → provider enters the code → payment released minus the platform fee. Unfinished jobs block both people after 12 hours.
 **Stack:** Python 3 and Django 6.1 (server-rendered templates), PostgreSQL in production (SQLite in development), Bootstrap 5, HTMX and Leaflet in the browser, Pillow for images, WhiteNoise and gunicorn to serve it. Philippine settings: pesos, Asia/Manila time, `09...` or `+63` phone numbers.
 
-## Run
-    python -m venv .venv && source .venv/bin/activate
-    pip install -r requirements.txt
-    python manage.py migrate
-    python manage.py seed              # demo data: client / ana / marco / liza, password demo12345
-    python manage.py createsuperuser   # admin approves providers at /admin/ (Provider profiles > Approve)
-    python manage.py runserver
-    python manage.py expire_bookings   # run hourly: expires requests unanswered for 24 hours and refunds them, and clears old rate-limit counters
-
-## Deploy
-Development needs no configuration. For production set these environment variables:
-
-| Variable | Purpose |
-|---|---|
-| `DJANGO_DEBUG=0` | Turns on secure cookies, HTTPS redirect and HSTS, and requires the secret key |
-| `DJANGO_SECRET_KEY` | Long random string |
-| `DJANGO_ALLOWED_HOSTS` | Comma-separated hostnames, for example `extrahand.example.com` |
-| `DJANGO_CSRF_TRUSTED_ORIGINS` | Comma-separated origins with scheme, for example `https://extrahand.example.com` |
-| `DATABASE_URL` | `postgres://user:pass@host/dbname`. Use PostgreSQL: the migration then adds a constraint so the database itself refuses overlapping bookings for one provider |
-| `BREVO_API_KEY` | Sends email through [Brevo](https://www.brevo.com)'s HTTPS API (300 emails a day on the free plan). Use it on hosts that block SMTP ports, such as Render's free plan. Set `DEFAULT_FROM_EMAIL` to a sender address you verified in Brevo. Takes priority over `EMAIL_HOST` |
-| `FCM_SERVICE_ACCOUNT` | Optional. The service-account JSON from your Firebase project, pasted as one line. With it, every in-app alert is also pushed to phones running the Android app. Empty = no push |
-| `CODE_CHANNEL` | How the 6-digit verification code is delivered: `sms` (the Semaphore code) or `email`. Default `email` when `DEMO_MODE=1`, otherwise `sms` |
-| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASSWORD` | Optional SMTP. Nothing sends email yet. Without `EMAIL_HOST`, `check --deploy` reports mail.E001 |
-| `SITE_NAME` | Product name shown on every page and in emails. Default `Extra Hand` |
-| `PLATFORM_FEE_PERCENT`, `MIN_PAYOUT` | Share of each paid job kept by the platform (default `10`, `0` turns it off) and the smallest payout in pesos (default `100`) |
-| `SEMAPHORE_API_KEY`, `SEMAPHORE_SENDER` | Real SMS through [Semaphore](https://semaphore.co): with the key set, verification codes go out by text (the OTP route, 2 credits each). `SEMAPHORE_SENDER` is optional and must be a sender name registered on your Semaphore account; leave it empty to use your default |
-| `DEMO_MODE` | `1` serves uploaded photos and, while no real email is configured, shows verification codes and email links on screen. With `BREVO_API_KEY` set they are emailed instead. **Never use it with real users.** |
-| `SEED_DEMO` | `1` (used by `start.sh`) creates the demo categories and logins on every start |
-| `CRON_SECRET` | Turns on `/cron/expire/`, which an outside scheduler calls to run the hourly cleanup. Empty = the URL does not exist |
-| `SITE_URL` | Public address used in email links, for example `https://extrahand.example.com` |
-| `DEFAULT_FROM_EMAIL` | Sender address for emails |
-| `DJANGO_SSL_REDIRECT=0` | Only if your proxy already redirects to HTTPS |
-
-    python manage.py migrate
-    python manage.py collectstatic --noinput
-    gunicorn config.wsgi
-
-Static files are served by WhiteNoise. The app assumes a TLS-terminating proxy that sets `X-Forwarded-Proto`. Uploaded service photos are written to `media/` on local disk and Django does not serve them in production, so put `media/` behind your web server or move uploads to object storage before launch. Existing bookings with overlapping times would make the PostgreSQL migration fail; resolve them first.
-
-## Free demo deployment (Render + Neon)
-Good for a capstone demo, not for real users. Everything below is free; check each pricing page, as free plans change.
-1. **Database.** Create a project on [neon.tech](https://neon.tech) (choose Singapore if offered). Copy the *direct* connection string (not the pooled one). It must end with `sslmode=require`.
-2. **GitHub.** Push this folder to a repository (the `.gitignore` already leaves out the local database, photos and `private/`).
-3. **Render.** New, then Blueprint, pick the repository. Render reads `render.yaml` (free plan, Singapore). When asked, paste `DATABASE_URL` (the Neon string) and choose a password for `DJANGO_SUPERUSER_PASSWORD`. The first start runs the migrations, creates the demo data and the `admin` account (`start.sh`).
-4. **Email for the verification codes (optional but recommended).** Render's free plan blocks the usual email (SMTP) ports, so use Brevo's HTTPS API. Create a free account at [brevo.com](https://www.brevo.com), verify a sender address under Senders, create an API key (SMTP & API), then in Render's Environment tab set `BREVO_API_KEY` to the key and `DEFAULT_FROM_EMAIL` to the verified sender (for example `Extra Hand <you@gmail.com>`). Sign up in the demo with an address you can open. Without the key, codes and links show on screen. Check Brevo's current free limits and sender rules yourself; I could not confirm them from here.
-5. **Hourly cleanup and staying awake.** On [cron-job.org](https://cron-job.org) create a job that calls `https://YOUR-APP.onrender.com/cron/expire/` every 10 minutes with the header `X-Cron-Key` set to the `CRON_SECRET` shown in Render's Environment tab. This expires unanswered requests, sends each provider the daily calendar reminder (the first call after midnight Asia/Singapore, once a day, so no second job is needed), and the regular calls stop the free service from sleeping (one always-on free service uses about 744 of the 750 free hours a month, so don't add a second).
-6. **Log in.** Demo accounts `client`, `ana`, `marco`, `liza` (password `demo12345`). `admin` needs the authenticator-app setup the first time (set `STAFF_2FA_REQUIRED=0` in Render only for a demo you don't mind leaving open).
-
-What demo mode changes: the verification code is emailed (`CODE_CHANNEL=email`) and no SMS credits are used. Without `BREVO_API_KEY` the code and the email link appear on screen instead; uploaded photos are served by Django. What it can't fix: the free disk is wiped whenever the service restarts, so uploaded photos (services, jobs, ID photos) disappear; the password-reset email is never delivered (use the demo logins); the first visit after a sleep takes about a minute.
-
-## Rules and screens added in the latest round
-- **Layout.** Sidebar (icon + name) on a computer; top bar plus bottom bar and a "More" drawer on a phone. Terms and Privacy sit in a footer on every page. A back arrow is in the top bar on every page but Home.
-- **Live updates.** Every open page asks `/notifications/live/` every 8 seconds for the bell and message counts. Chats refresh every 3 seconds and the bookings, jobs and admin lists every 10 seconds (not while you are typing in them).
-- **Notifications** are a pop-up on the bell, not a page. Closing it marks them read.
-- **Profile page** (`/accounts/people/<id>/`, and `/accounts/providers/<id>/` for providers): picture, rating, latest 3 finished or disputed jobs, reviews, location base, education, gender, age, account age, one picture post with a Report button. Settings (the old profile page) is under the avatar menu.
-- **Age.** Date of birth at sign-up: clients 13+, providers 18+. Only the age is shown.
-- **Messages.** Anyone can message anyone (profile → Message), capped at 40 a hour per sender. Booking chats stay as before. Phone numbers and emails are still blocked inside messages.
-- **Declining** a booking needs a reason, shown to the client.
-- **Finishing a job** needs the provider's before, after and evidence photos first.
-- **Receipts** for completed jobs, with a reference like `EH-20261130-000123` (date + booking id, so never repeated).
-- **Calendar.** Providers mark each day free or not (a reason is needed to change a day already set, or to drop a booked day; those clients are told). Accepted bookings show as booked by themselves. Clients see it on the provider's page. A day marked not available refuses new bookings.
-- **Safety reports** show the job, address (with a map link), both phone numbers, the reporter's emergency contact (set in Settings), and one-tap call buttons including 911.
-
-## Renaming the product
-Set `SITE_NAME` (or change the default in `config/settings.py`). Every page title, the navigation bar and email subjects read it. Not covered by that setting: the README title, the logo files in `static/img/` (`logo.svg` is the mark, `logo-lockup.svg` the mark with the name drawn as outlines, so rename means redrawing it), the `choremarket` folder name, the example domains above, and the Figma files.
-
-## Test
-    python manage.py test                                              # SQLite
-    DATABASE_URL=postgres://user@localhost/db python manage.py test   # also runs the 3 PostgreSQL overlap-constraint tests
-
 ## Layout
 - `accounts`: custom `User` (client or provider), `ProviderProfile` with admin approval, signup/login.
 - `catalog`: categories, services with up to 3 packages, search (text, category, max price, min rating, sort) with HTMX partial updates.
@@ -115,32 +45,6 @@ Set `SITE_NAME` (or change the default in `config/settings.py`). Every page titl
 
 ## Not built yet
 Real payments and automatic payouts (the ledger is a mock and staff pay payouts by hand), a results map, notification preferences and push alerts, and typing indicators in chat.
-
-
-## Before you open to the public
-
-Things the code cannot do for you:
-
-- **Scheduled job.** Run `python manage.py expire_bookings` every hour (cron, or your host's scheduler). It expires unanswered requests, refunds them and clears old rate-limit counters.
-- **SMS.** Without `SEMAPHORE_API_KEY` phone codes only print to the server log, so nobody can verify a phone in production. Create a Semaphore account, buy credits, register a sender name (Philippine networks block unregistered names; ask Semaphore how long theirs takes), then set the key. A provider failure shows the person "couldn't send, try again" and is logged.
-- **Email.** Set `EMAIL_HOST` (and `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASSWORD`) and `DEFAULT_FROM_EMAIL`; password reset and alerts depend on it. Set `SITE_URL` to your public address so links in emails work.
-- **Files.** Job photos live under `PRIVATE_ROOT` and service photos under `media/`. On a host with a temporary disk, mount a persistent volume for both and back them up with the database.
-- **Behind a proxy.** Set `CLIENT_IP_HEADER` (for example `HTTP_X_FORWARDED_FOR`) so rate limits see real visitor addresses, `DJANGO_ALLOWED_HOSTS` and `DJANGO_CSRF_TRUSTED_ORIGINS`.
-- **Admin accounts.** Staff must enrol an authenticator app on first visit. `python manage.py reset_2fa <username>` clears a lost device.
-- **Errors.** Set `SENTRY_DSN` and `pip install sentry-sdk` to get error reports.
-- **Legal.** `/terms/` and `/privacy/` describe what the app does today. They are drafts: have a lawyer review them, and set `SUPPORT_EMAIL` to show a contact address. Building account export and deletion is still open.
-- **Money.** The wallet is a mock. Payouts are paid by hand by staff. Connect a payment provider (GCash, Maya, PayMongo) before real money moves.
-
-## Android app
-`mobile/` is an Android app: a native shell (Capacitor) around the live site, so it always shows the current version. It adds the camera for job photos (the photo picker offers the camera), "Use my location" through GPS, an offline screen (`mobile/www/offline.html`) when there is no signal, and push alerts. Client and provider screens only; staff use the website. Android only.
-
-The workspace I built this in cannot download the Android build tools, so the APK is built by GitHub instead:
-1. **Repository variable.** In your GitHub repository: Settings, Secrets and variables, Actions, Variables, New variable `APP_URL` = your site address, for example `https://extrahand.onrender.com`.
-2. **Push alerts (optional).** Create a free project at [console.firebase.google.com](https://console.firebase.google.com), add an Android app with the package name `com.extrahand.app`, and download `google-services.json`. Paste its whole text into a repository secret named `GOOGLE_SERVICES_JSON`. Then, in Firebase Project settings, Service accounts, Generate new private key, and paste that JSON (as one line) into Render as `FCM_SERVICE_ACCOUNT`. Skip this and the app works without push.
-3. **Build.** Actions tab, "Build Android app", Run workflow. When it finishes, download the `extra-hand-apk` artifact, unzip it, and copy `app-debug.apk` to the phone. Open it and allow installs from your file manager if Android asks. Whenever the site address or the Firebase file changes, run the workflow again. If the run fails, open it, click the job `apk`, and read the first red step. "Check setup" says in plain words what is missing (usually the `APP_URL` variable, which must be a repository variable, not a secret). Upload the whole `mobile` folder, including `mobile/android`.
-4. **Or build it yourself.** Install Android Studio, then `cd mobile && npm ci && APP_URL=https://your-site npx cap sync android` and open `mobile/android` in Android Studio.
-
-How push works: after sign-in the app asks permission, gets Firebase's token for the phone and posts it to `/notifications/device/`. Every alert the site creates (new request, accepted, chat message, dispute) is then also pushed. Signing out removes the phone's token. This is a debug build for the demo: it is signed with a debug key and is not on the Play Store.
 
 ## Latest additions
 - **Calendar hours.** A free day can have working hours (From/to). Clients see them, and a booking outside them is refused.
