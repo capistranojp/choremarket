@@ -65,8 +65,6 @@ def send_code(user):
 
 def check_code(user, code):
     """Returns '' on success, otherwise a message for the person."""
-    from .models import User
-
     if not user.phone_code_hash or not user.phone_code_expires or user.phone_code_expires < timezone.now():
         return "That code has expired. Send a new one."
     if user.phone_code_tries >= MAX_TRIES:
@@ -75,6 +73,13 @@ def check_code(user, code):
     if not hmac.compare_digest(_hash(user, (code or "").strip()), user.phone_code_hash):
         user.save(update_fields=["phone_code_tries"])
         return "That code is not right."
+    return mark_verified(user)
+
+
+def mark_verified(user):
+    """Verify the account's number once a code has been accepted. Returns '' on success, otherwise a message."""
+    from .models import User
+
     if User.objects.filter(phone=user.phone, phone_verified=True).exclude(pk=user.pk).exists():
         return "That number is already verified on another account."
     user.phone_verified, user.phone_code_hash, user.phone_code_expires = True, "", None

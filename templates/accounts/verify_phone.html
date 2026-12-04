@@ -1,7 +1,12 @@
 {% extends "base.html" %}
 {% block title %}Verify your phone · {{ SITE_NAME }}{% endblock %}
-{% block content %}<div class="col-md-5 mx-auto card p-4"><h1 class="h3 mb-3">{% if CODE_BY_EMAIL %}Verify your account{% else %}Verify your phone{% endif %}</h1>
-{% if user.phone_verified %}<p class="mb-0">{% if CODE_BY_EMAIL %}Your account is verified.{% else %}Your number {{ user.phone }} is verified.{% endif %}</p>
+{% block content %}<div class="col-md-5 mx-auto card p-4"><h1 class="h3 mb-3">{% if CODE_BY_EMAIL or CODE_BY_APP %}Verify your account{% else %}Verify your phone{% endif %}</h1>
+{% if user.phone_verified %}<p class="mb-0">{% if CODE_BY_EMAIL or CODE_BY_APP %}Your account is verified.{% else %}Your number {{ user.phone }} is verified.{% endif %}</p>
+{% elif app_secret %}
+<p class="text-muted">A verified account is needed to book, post or accept jobs. Use an authenticator app such as Google Authenticator: no email or text message is sent.</p>
+<ol><li>In the app, tap <strong>+</strong> and choose <strong>Enter a setup key</strong> (type: time based).</li><li>Key: <code class="fs-5 user-select-all">{{ app_secret }}</code></li><li>Type the 6-digit code the app shows now.</li></ol>
+<p class="small text-muted">On the phone with the app? Open <a href="{{ app_uri }}" hx-boost="false">this link</a> instead.</p>
+<form method="post" class="d-flex gap-2">{% csrf_token %}<input class="form-control" name="code" inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" autocomplete="one-time-code" placeholder="6-digit code" aria-label="Authenticator code" required><button class="btn btn-primary" title="Verify" aria-label="Verify"><i class="bi bi-shield-check" aria-hidden="true"></i><span class="ms-2">Verify</span></button></form>
 {% elif not user.phone %}<p>Add a phone number on your <a href="{% url 'profile' %}" hx-boost="false">profile</a> first.</p>
 {% else %}
 {% if CODE_BY_EMAIL %}<p class="text-muted">We'll email a 6-digit code to <strong>{{ user.email|default:"your email address" }}</strong>. In this demo the emailed code stands in for a text message to <strong>{{ user.phone }}</strong>. A verified account is needed to book, post or accept jobs. Wrong address? Change it on your <a href="{% url 'profile' %}" hx-boost="false">profile</a>.</p>{% else %}<p class="text-muted">We'll text a 6-digit code to <strong>{{ user.phone }}</strong>. A verified number is needed to book, post or accept jobs. Not your number? Change it on your <a href="{% url 'profile' %}" hx-boost="false">profile</a>.</p>{% endif %}

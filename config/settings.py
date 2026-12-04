@@ -253,9 +253,9 @@ EMAIL_LIVE = bool(BREVO_API_KEY or os.environ.get("EMAIL_HOST"))  # real email g
 FCM_SERVICE_ACCOUNT = os.environ.get("FCM_SERVICE_ACCOUNT", "")
 
 # How the 6-digit verification code is delivered: "sms" (SMS_SENDER, the Semaphore code) or "email". The demo uses email so it needs no SMS credits.
-CODE_CHANNEL = os.environ.get("CODE_CHANNEL") or ("email" if DEMO_MODE else "sms")
-if CODE_CHANNEL not in ("sms", "email"):
-    raise RuntimeError('CODE_CHANNEL must be "sms" or "email".')
+CODE_CHANNEL = os.environ.get("CODE_CHANNEL") or ("app" if DEMO_MODE else "sms")
+if CODE_CHANNEL not in ("sms", "email", "app"):
+    raise RuntimeError('CODE_CHANNEL must be "sms", "email" or "app".')
 
 
 # Error reporting: set SENTRY_DSN and `pip install sentry-sdk` to be told about server errors. Does nothing otherwise.

@@ -752,3 +752,45 @@ class AdminTrendTests(TestCase):
         r = self.client.get(reverse("admin_dashboard"))
         self.assertContains(r, "Bookings made, last 6 months")
         self.assertContains(r, "Platform fees, last 6 months")
+
+
+@override_settings(CODE_CHANNEL="app")
+class AuthenticatorAppCodeTests(TestCase):
+    """CODE_CHANNEL=app: the account is verified by a code from Google Authenticator (or any TOTP app); nothing is emailed or texted."""
+
+    def setUp(self):
+        self.user = User.objects.create_user("app1", password="x", email="a@example.com", phone="+639171234555")
+        self.client.force_login(self.user)
+
+    def code(self):
+        from .models import StaffDevice
+        return twofa.code_at(StaffDevice.objects.get(user=self.user).secret, int(__import__("time").time() // 30))
+
+    def test_page_shows_setup_key_and_a_right_code_verifies(self):
+        r = self.client.get(reverse("verify_phone"))
+        self.assertContains(r, "Enter a setup key")
+        self.assertEqual(mail.outbox, [])
+        self.client.post(reverse("verify_phone"), {"code": self.code()})
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.phone_verified)
+
+    def test_wrong_code_does_not_verify(self):
+        self.client.get(reverse("verify_phone"))
+        self.client.post(reverse("verify_phone"), {"code": "000000"})
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.phone_verified)
+
+    def test_number_already_verified_elsewhere_is_refused(self):
+        User.objects.create_user("other", password="x", phone="+639171234555", phone_verified=True)
+        self.client.get(reverse("verify_phone"))
+        self.client.post(reverse("verify_phone"), {"code": self.code()})
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.phone_verified)
+
+    def test_too_many_wrong_codes_are_throttled(self):
+        self.client.get(reverse("verify_phone"))
+        for _ in range(6):
+            self.client.post(reverse("verify_phone"), {"code": "000000"})
+        self.client.post(reverse("verify_phone"), {"code": self.code()})
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.phone_verified)
