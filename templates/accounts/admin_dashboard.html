@@ -46,6 +46,14 @@
   <div class="col-6 col-md-3"><div class="card p-3"><p class="text-muted small mb-1">Bookings</p><p class="h3 mb-0">{{ stats.bookings }}</p></div></div>
   <div class="col-6 col-md-3"><div class="card p-3"><p class="text-muted small mb-1">Earned by providers</p><p class="h3 mb-0">₱{{ stats.volume|floatformat:2 }}</p><p class="text-muted small mb-0">Platform fees ₱{{ stats.fees|floatformat:2 }}</p></div></div>
 </div>
+<div class="row g-3 mb-4" id="trend">
+  <div class="col-md-6"><div class="card p-4 h-100"><h2 class="h5">Bookings made, last 6 months</h2>
+    <div class="cm-bars" role="img" aria-label="Bookings made per month: {% for r in trend %}{{ r.label }} {{ r.bookings }}{% if not forloop.last %}, {% endif %}{% endfor %}">{% for r in trend %}<div class="cm-bar-col"><span class="cm-bar-val">{{ r.bookings }}</span><div class="cm-bar" style="height:{{ r.bookings_pct }}%"></div><span class="cm-bar-lbl">{{ r.label }}</span></div>{% endfor %}</div></div></div>
+  <div class="col-md-6"><div class="card p-4 h-100"><h2 class="h5">Platform fees, last 6 months</h2>
+    <div class="cm-bars" role="img" aria-label="Platform fees per month in pesos: {% for r in trend %}{{ r.label }} {{ r.fees|floatformat:0 }}{% if not forloop.last %}, {% endif %}{% endfor %}">{% for r in trend %}<div class="cm-bar-col"><span class="cm-bar-val">₱{{ r.fees|floatformat:0 }}</span><div class="cm-bar cm-bar-accent" style="height:{{ r.fees_pct }}%"></div><span class="cm-bar-lbl">{{ r.label }}</span></div>{% endfor %}</div></div></div>
+  <div class="col-12"><details class="card p-3"><summary class="fw-semibold">See the numbers</summary>
+    <div class="table-responsive mt-2"><table class="table table-sm mb-0"><caption class="visually-hidden">Monthly bookings, provider earnings and platform fees</caption><thead><tr><th scope="col">Month</th><th scope="col" class="text-end">Bookings</th><th scope="col" class="text-end">Provider earnings</th><th scope="col" class="text-end">Platform fees</th></tr></thead><tbody>{% for r in trend %}<tr><th scope="row" class="fw-normal">{{ r.label }} {{ r.year }}</th><td class="text-end">{{ r.bookings }}</td><td class="text-end">₱{{ r.earned|floatformat:2 }}</td><td class="text-end">₱{{ r.fees|floatformat:2 }}</td></tr>{% endfor %}</tbody></table></div></details></div>
+</div>
 <div class="card p-4 mb-4"><h2 class="h5">Open disputes</h2>
   {% for d in disputes %}<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center border-top py-3">
     <div><strong>{{ d.booking.title }}</strong> · ₱{{ d.booking.price|floatformat:0 }}<br><small class="text-muted">Opened by {{ d.opened_by.username }} · {{ d.reason|truncatechars:90 }}</small></div>

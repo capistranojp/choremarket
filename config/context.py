@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.urls import reverse
+from django.utils.translation import gettext as _
 
 from chat.models import Message
 
@@ -21,8 +22,9 @@ def _tabs(user, unread_chat, view):
         if user.is_provider:
             tabs += [("bookings:posts", "geo-alt", "Jobs near you", ("bookings:post_new",), True), ("bookings:jobs", "briefcase", "All jobs", (), False), ("my_services", "tools", "My services", ("service_new", "service_edit"), False), ("calendar", "calendar3", "My calendar", (), False)]
         else:
-            tabs.append(("bookings:posts", "megaphone", "Job posts", ("bookings:post_new",), True))
+            tabs += [("bookings:posts", "megaphone", "Job posts", ("bookings:post_new",), True), ("saved", "heart", "Saved providers", (), False)]
         tabs += [("bookings:mine", "calendar-check", "My bookings", ("bookings:receipt",), True), ("chat:inbox", "chat-dots", "Messages", ("chat:thread", "chat:direct"), True), ("payments:wallet", "wallet2", "Payments", (), False)]
         if user.is_staff:
             tabs.append(("admin_dashboard", "shield-check", "Admin", ("users", "audit_log"), False))
-    return [{"url": reverse(n), "icon": i, "label": label, "on": view == n or view in more, "badge": unread_chat if n == "chat:inbox" else 0, "key": "chat" if n == "chat:inbox" else "", "bottom": bottom, "short": label.replace("Browse services", "Browse").replace("Jobs near you", "Jobs").replace("My bookings", "Bookings")} for n, i, label, more, bottom in tabs]
+    short = {"Browse services": "Browse", "Jobs near you": "Jobs", "My bookings": "Bookings"}
+    return [{"url": reverse(n), "icon": i, "label": _(label), "on": view == n or view in more, "badge": unread_chat if n == "chat:inbox" else 0, "key": "chat" if n == "chat:inbox" else "", "bottom": bottom, "short": _(short.get(label, label))} for n, i, label, more, bottom in tabs]

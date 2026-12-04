@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% load humanize %}
+{% extends "base.html" %}{% load i18n %}{% load humanize %}
 {% block title %}{{ p.get_full_name|default:p.username }} · {{ SITE_NAME }}{% endblock %}
 {% block content %}
 <div class="row g-3 align-items-start">
@@ -11,7 +11,8 @@
       {% else %}{% with r=p.reliability %}{% if r is None %}<span class="badge text-bg-light border">New client</span>{% else %}<span class="badge text-bg-light border">Reliability {{ r }}%</span>{% endif %}{% endwith %}{% endif %}</p>
     <div class="d-flex justify-content-center gap-2 mb-3">
       {% if own %}<a class="btn btn-primary" href="{% url 'profile' %}" hx-boost="false" title="Edit my details" aria-label="Edit my details"><i class="bi bi-pencil" aria-hidden="true"></i><span class="ms-2">Edit</span></a>
-      {% elif user.is_authenticated %}<a class="btn btn-primary" href="{% url 'chat:direct' p.pk %}" title="Message" aria-label="Message {{ p.first_name|default:p.username }}"><i class="bi bi-chat-dots" aria-hidden="true"></i><span class="ms-2">Message</span></a>{% endif %}
+      {% elif user.is_authenticated %}<a class="btn btn-primary" href="{% url 'chat:direct' p.pk %}" title="Message" aria-label="Message {{ p.first_name|default:p.username }}"><i class="bi bi-chat-dots" aria-hidden="true"></i><span class="ms-2">Message</span></a>
+      {% if p.is_provider and not user.is_provider %}<form method="post" action="{% url 'saved_toggle' p.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="btn btn-outline-primary" title="{% if is_saved %}{% trans 'Remove from saved' %}{% else %}{% trans 'Save this provider' %}{% endif %}" aria-label="{% if is_saved %}{% trans 'Remove from saved' %}{% else %}{% trans 'Save this provider' %}{% endif %}"><i class="bi bi-heart{% if is_saved %}-fill{% endif %}" aria-hidden="true"></i><span class="ms-2">{% if is_saved %}{% trans 'Saved' %}{% else %}{% trans 'Save' %}{% endif %}</span></button></form>{% endif %}{% endif %}
     </div>
     <ul class="list-unstyled text-start small mb-0 cm-facts">
       {% with place=p.base_location|default:p.provider_profile.city %}{% if place %}<li><i class="bi bi-geo-alt" aria-hidden="true"></i><span><span class="text-muted">Location base</span><br>{{ place }}</span></li>{% endif %}{% endwith %}

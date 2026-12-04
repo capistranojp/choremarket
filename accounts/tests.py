@@ -736,3 +736,19 @@ class AvatarTests(TestCase):
         self.client.post(reverse("review_picture", args=[self.user.pk, "approve"]))
         self.user.refresh_from_db()
         self.assertFalse(self.user.avatar_approved)
+
+
+class AdminTrendTests(TestCase):
+    def test_trend_counts_this_month_and_dashboard_renders_chart(self):
+        from .reports import monthly_trend
+        rows = monthly_trend()
+        self.assertEqual(len(rows), 6)
+        self.assertEqual([r["bookings"] for r in rows], [0] * 6)
+        staff = User.objects.create_user("boss", password="pw12345!x", is_staff=True, role="client")
+        self.client.force_login(staff)
+        s = self.client.session
+        s["staff_2fa_at"] = timezone.now().timestamp()
+        s.save()
+        r = self.client.get(reverse("admin_dashboard"))
+        self.assertContains(r, "Bookings made, last 6 months")
+        self.assertContains(r, "Platform fees, last 6 months")

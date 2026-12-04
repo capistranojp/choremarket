@@ -1,7 +1,7 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path, reverse_lazy
 
-from . import profile_page, reports, schedule, views
+from . import profile_page, reports, saved, schedule, views
 
 urlpatterns = [
     path("signup/", views.signup, name="signup"),
@@ -24,6 +24,8 @@ urlpatterns = [
     path("profile/", views.profile, name="profile"),
     path("calendar/", schedule.calendar, name="calendar"),
     path("people/<int:pk>/", profile_page.person, name="person"),
+    path("saved/", saved.saved, name="saved"),
+    path("saved/<int:pk>/toggle/", saved.toggle, name="saved_toggle"),
     path("post/", profile_page.post_save, name="post_save"),
     path("post/remove/", profile_page.post_delete, name="post_delete"),
     path("post/<int:pk>/report/", profile_page.post_report, name="post_report"),

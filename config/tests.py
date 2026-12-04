@@ -34,3 +34,39 @@ class HardeningAndLegalTests(TestCase):
         html = self.client.get("/").content.decode()
         self.assertIn('href="#main"', html)
         self.assertIn('id="main"', html)
+
+
+class LanguageTests(TestCase):
+    def test_english_is_the_default(self):
+        html = self.client.get("/").content.decode()
+        self.assertIn('<html lang="en">', html)
+        self.assertIn("Get everyday chores done", html)
+
+    def test_the_footer_switch_turns_the_site_into_filipino_and_back(self):
+        r = self.client.post("/i18n/setlang/", {"language": "tl", "next": "/"})
+        self.assertRedirects(r, "/")
+        html = self.client.get("/").content.decode()
+        self.assertIn('<html lang="tl">', html)
+        self.assertIn("Ipagawa ang mga gawaing bahay", html)
+        self.assertIn("Mga tuntunin ng paggamit", html)  # footer
+        self.assertIn("Maghanap ng serbisyo", html)  # sidebar tab
+        self.client.post("/i18n/setlang/", {"language": "en", "next": "/"})
+        self.assertIn("Get everyday chores done", self.client.get("/").content.decode())
+
+    def test_an_unknown_language_is_ignored(self):
+        self.client.post("/i18n/setlang/", {"language": "xx", "next": "/"})
+        self.assertIn('<html lang="en">', self.client.get("/").content.decode())
+
+    def test_search_page_and_plural_render_in_filipino(self):
+        self.client.post("/i18n/setlang/", {"language": "tl", "next": "/"})
+        html = self.client.get("/search/").content.decode()
+        self.assertIn("Pinakamababang presyo", html)
+        self.assertIn("0 provider ang nahanap", html)
+
+
+class ThemeTests(TestCase):
+    def test_theme_script_and_toggle_on_every_page(self):
+        r = self.client.get("/")
+        self.assertContains(r, "js/theme.js")
+        self.assertContains(r, "data-theme-toggle")
+        self.assertContains(r, 'name="color-scheme"')

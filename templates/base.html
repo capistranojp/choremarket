@@ -1,10 +1,12 @@
-{% load static %}<!doctype html>
-<html lang="en">
+{% load i18n %}{% load static i18n %}{% get_current_language as LANGUAGE_CODE %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ SITE_NAME }}{% endblock %}</title>
   <meta name="htmx-config" content='{"allowEval": false}'>
+  <meta name="color-scheme" content="light dark">
+  <script src="{% static 'js/theme.js' %}"></script>
   <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
   <link href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="{% static 'img/logo.svg' %}">
@@ -16,36 +18,37 @@
 </head>
 <body hx-boost="true">
 {% if user.is_authenticated %}<meta name="csrf-token" content="{{ csrf_token }}"><div id="cm-config" hidden data-live="{% url 'notifications:live' %}" data-panel="{% url 'notifications:panel' %}" data-read="{% url 'notifications:read' %}"></div><script src="{% static 'js/native.js' %}"></script>{% endif %}
-<a class="visually-hidden-focusable cm-skip" href="#main">Skip to main content</a>
+<a class="visually-hidden-focusable cm-skip" href="#main">{% trans 'Skip to main content' %}</a>
 <div class="cm-shell">
 <aside class="cm-side" id="cm-side" aria-label="Main">
   <div class="cm-side-head"><a class="cm-brand" href="{% url 'home' %}" title="Home"><img src="{% static 'img/logo.svg' %}" alt="" width="40" height="40"><span>{{ SITE_NAME }}</span></a><button type="button" class="cm-circle d-md-none" data-close-side title="Close menu" aria-label="Close menu"><i class="bi bi-x-lg" aria-hidden="true"></i></button></div>
-  <nav class="cm-links">{% for t in nav_tabs %}<a class="cm-link{% if t.on %} on{% endif %}" href="{{ t.url }}" aria-label="{{ t.label }}{% if t.badge %}, {{ t.badge }} unread{% endif %}"{% if t.on %} aria-current="page"{% endif %}><i class="bi bi-{{ t.icon }}" aria-hidden="true"></i><span>{{ t.label }}</span>{% if t.key %}<span class="cm-dot" data-badge="{{ t.key }}" aria-hidden="true"{% if not t.badge %} hidden{% endif %}>{{ t.badge }}</span>{% endif %}</a>{% endfor %}</nav>
+  <nav class="cm-links">{% for t in nav_tabs %}<a class="cm-link{% if t.on %} on{% endif %}" href="{{ t.url }}" aria-label="{{ t.label }}{% if t.badge %}{% blocktrans with n=t.badge %}, {{ n }} unread{% endblocktrans %}{% endif %}"{% if t.on %} aria-current="page"{% endif %}><i class="bi bi-{{ t.icon }}" aria-hidden="true"></i><span>{{ t.label }}</span>{% if t.key %}<span class="cm-dot" data-badge="{{ t.key }}" aria-hidden="true"{% if not t.badge %} hidden{% endif %}>{{ t.badge }}</span>{% endif %}</a>{% endfor %}</nav>
   {% if user.is_authenticated %}<a class="cm-me-card" href="{% url 'person' user.pk %}">{% include "_avatar.html" with u=user size=40 %}<span class="text-truncate"><strong class="d-block text-truncate">{{ user.get_full_name|default:user.username }}</strong><small class="text-muted">My profile</small></span></a>
-  {% else %}<div class="cm-auth"><a class="btn btn-primary" href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i><span class="ms-2">Log in</span></a><a class="btn btn-outline-primary" href="{% url 'signup' %}"><i class="bi bi-person-plus" aria-hidden="true"></i><span class="ms-2">Sign up</span></a></div>{% endif %}
+  {% else %}<div class="cm-auth"><a class="btn btn-primary" href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i><span class="ms-2">{% trans 'Log in' %}</span></a><a class="btn btn-outline-primary" href="{% url 'signup' %}"><i class="bi bi-person-plus" aria-hidden="true"></i><span class="ms-2">{% trans 'Sign up' %}</span></a></div>{% endif %}
 </aside>
 <div class="cm-backdrop" data-close-side></div>
 <div class="cm-main">
 <header class="cm-top">
-  {% if request.resolver_match.url_name != "home" %}<button type="button" class="cm-circle" data-back data-home="{% url 'home' %}" title="Back" aria-label="Back"><i class="bi bi-arrow-left" aria-hidden="true"></i></button>{% endif %}
+  {% if request.resolver_match.url_name != "home" %}<button type="button" class="cm-circle" data-back data-home="{% url 'home' %}" title="{% trans 'Back' %}" aria-label="{% trans 'Back' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i></button>{% endif %}
   <a class="cm-brand {% if request.resolver_match.url_name == "home" %}d-md-none{% else %}d-none{% endif %}" href="{% url 'home' %}" aria-label="{{ SITE_NAME }} home"><img src="{% static 'img/logo.svg' %}" alt="" width="36" height="36"></a>
-  <form class="cm-search" action="{% url 'search' %}" role="search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" name="q" placeholder="Search services" aria-label="Search services" autocomplete="off"></form>
+  <form class="cm-search" action="{% url 'search' %}" role="search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" name="q" placeholder="{% trans 'Search services' %}" aria-label="{% trans 'Search services' %}" autocomplete="off"></form>
   <div class="cm-top-right">
+    <button type="button" class="cm-circle" data-theme-toggle aria-pressed="false" title="{% trans 'Dark mode' %}" aria-label="{% trans 'Dark mode' %}"><i class="bi bi-moon-stars cm-moon" aria-hidden="true"></i><i class="bi bi-sun cm-sun" aria-hidden="true"></i></button>
     {% if user.is_authenticated %}
-      <div class="position-relative"><button type="button" class="cm-circle" data-pop title="Notifications" aria-label="Notifications" aria-expanded="false" aria-controls="cm-notif"><i class="bi bi-bell" aria-hidden="true"></i><span class="cm-dot" data-badge="notif" aria-hidden="true"{% if not unread_count %} hidden{% endif %}>{{ unread_count }}</span></button>
-        <div class="cm-pop" id="cm-notif" role="dialog" aria-label="Notifications" hidden><div class="cm-pop-head"><strong>Notifications</strong><button type="button" class="btn btn-sm" data-readall title="Mark all as read and close" aria-label="Mark all as read and close"><i class="bi bi-check2-all" aria-hidden="true"></i><span class="ms-2">Mark all read</span></button></div><div class="cm-pop-body" id="notif-body"><div class="p-3" aria-busy="true"><span class="visually-hidden">Loading…</span><div class="cm-skel mb-3"></div><div class="cm-skel mb-3"></div><div class="cm-skel w-75"></div></div></div></div></div>
+      <div class="position-relative"><button type="button" class="cm-circle" data-pop title="{% trans 'Notifications' %}" aria-label="{% trans 'Notifications' %}" aria-expanded="false" aria-controls="cm-notif"><i class="bi bi-bell" aria-hidden="true"></i><span class="cm-dot" data-badge="notif" aria-hidden="true"{% if not unread_count %} hidden{% endif %}>{{ unread_count }}</span></button>
+        <div class="cm-pop" id="cm-notif" role="dialog" aria-label="{% trans 'Notifications' %}" hidden><div class="cm-pop-head"><strong>{% trans 'Notifications' %}</strong><button type="button" class="btn btn-sm" data-readall title="{% trans 'Mark all as read and close' %}" aria-label="{% trans 'Mark all as read and close' %}"><i class="bi bi-check2-all" aria-hidden="true"></i><span class="ms-2">{% trans 'Mark all read' %}</span></button></div><div class="cm-pop-body" id="notif-body"><div class="p-3" aria-busy="true"><span class="visually-hidden">{% trans 'Loading…' %}</span><div class="cm-skel mb-3"></div><div class="cm-skel mb-3"></div><div class="cm-skel w-75"></div></div></div></div></div>
       <div class="dropdown">
-        <button class="cm-circle cm-me" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Your account" aria-label="Your account menu">{% include "_avatar.html" with u=user size=40 %}</button>
+        <button class="cm-circle cm-me" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="{% trans 'Your account' %}" aria-label="{% trans 'Your account menu' %}">{% include "_avatar.html" with u=user size=40 %}</button>
         <div class="dropdown-menu dropdown-menu-end cm-menu">
-          <a class="cm-menu-me" href="{% url 'person' user.pk %}">{% include "_avatar.html" with u=user size=48 %}<span><strong>{{ user.get_full_name|default:user.username }}</strong><small class="d-block text-muted">See your profile</small></span></a>
+          <a class="cm-menu-me" href="{% url 'person' user.pk %}">{% include "_avatar.html" with u=user size=48 %}<span><strong>{{ user.get_full_name|default:user.username }}</strong><small class="d-block text-muted">{% trans 'See your profile' %}</small></span></a>
           <div class="dropdown-divider"></div>
-          <a class="dropdown-item" href="{% url 'profile' %}" hx-boost="false"><i class="bi bi-gear" aria-hidden="true"></i>Edit details and settings</a>
-          <a class="dropdown-item" href="{% url 'my_data' %}"><i class="bi bi-shield-lock" aria-hidden="true"></i>My data and privacy</a>
-          <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="dropdown-item"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Log out</button></form>
+          <a class="dropdown-item" href="{% url 'profile' %}" hx-boost="false"><i class="bi bi-gear" aria-hidden="true"></i>{% trans 'Edit details and settings' %}</a>
+          <a class="dropdown-item" href="{% url 'my_data' %}"><i class="bi bi-shield-lock" aria-hidden="true"></i>{% trans 'My data and privacy' %}</a>
+          <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="dropdown-item"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>{% trans 'Log out' %}</button></form>
         </div>
       </div>
     {% else %}
-      <a class="btn btn-outline-primary d-md-none" href="{% url 'login' %}" title="Log in" aria-label="Log in"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i><span class="ms-2">Log in</span></a>
+      <a class="btn btn-outline-primary d-md-none" href="{% url 'login' %}" title="{% trans 'Log in' %}" aria-label="{% trans 'Log in' %}"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i><span class="ms-2">{% trans 'Log in' %}</span></a>
     {% endif %}
   </div>
 </header>
@@ -54,10 +57,10 @@
   {% for m in messages %}<div class="alert alert-{{ m.tags|default:'info' }}" role="status">{{ m }}</div>{% endfor %}
   {% block content %}{% endblock %}
 </main>
-<footer class="cm-footer"><a href="{% url 'terms' %}">Terms of use</a><span aria-hidden="true">·</span><a href="{% url 'privacy' %}">Privacy policy</a><span aria-hidden="true">·</span><a href="{% url 'refunds' %}">Refund policy</a><span aria-hidden="true">·</span><a href="{% url 'cookies' %}">Cookies</a><span aria-hidden="true">·</span><a href="{% url 'about' %}">About</a><span aria-hidden="true">·</span><span>{{ SITE_NAME }}</span></footer>
+<footer class="cm-footer"><a href="{% url 'terms' %}">{% trans 'Terms of use' %}</a><span aria-hidden="true">·</span><a href="{% url 'privacy' %}">{% trans 'Privacy policy' %}</a><span aria-hidden="true">·</span><a href="{% url 'refunds' %}">{% trans 'Refund policy' %}</a><span aria-hidden="true">·</span><a href="{% url 'cookies' %}">Cookies</a><span aria-hidden="true">·</span><a href="{% url 'about' %}">{% trans 'About' %}</a><span aria-hidden="true">·</span><span>{{ SITE_NAME }}</span><span aria-hidden="true">·</span><form class="d-inline" method="post" action="{% url 'set_language' %}" hx-boost="false">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-link btn-sm p-0 align-baseline" name="language" value="en"{% if LANGUAGE_CODE == "en" %} aria-current="true"{% endif %}>English</button> / <button class="btn btn-link btn-sm p-0 align-baseline" name="language" value="tl"{% if LANGUAGE_CODE == "tl" %} aria-current="true"{% endif %}>Filipino</button></form></footer>
 </div>
 </div>
-<div id="cm-cookie" class="cm-cookie" role="region" aria-label="Cookies" hidden><span>We only use cookies that keep you signed in and protect forms. No ads, no tracking. <a href="{% url 'cookies' %}">Cookie policy</a></span><button type="button" class="btn btn-primary btn-sm" data-cookie-ok><i class="bi bi-check2" aria-hidden="true"></i><span class="ms-2">Got it</span></button></div>
-<nav class="cm-bottom" aria-label="Quick links">{% for t in nav_tabs %}{% if t.bottom %}<a class="cm-bt{% if t.on %} on{% endif %}" href="{{ t.url }}" aria-label="{{ t.label }}{% if t.badge %}, {{ t.badge }} unread{% endif %}"{% if t.on %} aria-current="page"{% endif %}><i class="bi bi-{{ t.icon }}" aria-hidden="true"></i><span>{{ t.short }}</span>{% if t.key %}<span class="cm-dot" data-badge="{{ t.key }}" aria-hidden="true"{% if not t.badge %} hidden{% endif %}>{{ t.badge }}</span>{% endif %}</a>{% endif %}{% endfor %}<button type="button" class="cm-bt" data-open-side aria-label="More"><i class="bi bi-list" aria-hidden="true"></i><span>More</span></button></nav>
+<div id="cm-cookie" class="cm-cookie" role="region" aria-label="Cookies" hidden><span>{% trans 'We only use cookies that keep you signed in, protect forms and remember your language. No ads, no tracking.' %} <a href="{% url 'cookies' %}">{% trans 'Cookie policy' %}</a></span><button type="button" class="btn btn-primary btn-sm" data-cookie-ok><i class="bi bi-check2" aria-hidden="true"></i><span class="ms-2">{% trans 'Got it' %}</span></button></div>
+<nav class="cm-bottom" aria-label="Quick links">{% for t in nav_tabs %}{% if t.bottom %}<a class="cm-bt{% if t.on %} on{% endif %}" href="{{ t.url }}" aria-label="{{ t.label }}{% if t.badge %}{% blocktrans with n=t.badge %}, {{ n }} unread{% endblocktrans %}{% endif %}"{% if t.on %} aria-current="page"{% endif %}><i class="bi bi-{{ t.icon }}" aria-hidden="true"></i><span>{{ t.short }}</span>{% if t.key %}<span class="cm-dot" data-badge="{{ t.key }}" aria-hidden="true"{% if not t.badge %} hidden{% endif %}>{{ t.badge }}</span>{% endif %}</a>{% endif %}{% endfor %}<button type="button" class="cm-bt" data-open-side aria-label="More"><i class="bi bi-list" aria-hidden="true"></i><span>More</span></button></nav>
 </body>
 </html>

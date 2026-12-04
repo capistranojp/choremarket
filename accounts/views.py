@@ -28,6 +28,7 @@ from payments.models import LedgerEntry, Payout
 from notifications.service import notify
 
 from . import audit, emailcheck, phone, privacy, throttle, twofa
+from .reports import monthly_trend
 from .forms import ProfileForm, SignupForm
 from .models import AuditEntry, ProfilePost, ProviderProfile, StaffDevice, User
 
@@ -220,7 +221,7 @@ def admin_dashboard(request):
                       .values("actor", "actor__username").annotate(n=Count("pk")).filter(n__gte=3).order_by("-n"))
     payouts = Payout.objects.filter(status="requested").select_related("provider").order_by("created")
     reported = ProfilePost.objects.filter(reports__isnull=False).distinct().select_related("user").prefetch_related("reports__reporter")
-    return render(request, "accounts/admin_dashboard.html", {"reported_posts": reported, "pictures": User.objects.exclude(avatar="").filter(avatar_approved=False, is_active=True).order_by("date_joined"), "payouts": payouts, "repeat_blocked": repeat_blocked, "safety": safety, "review_posts": JobPost.objects.filter(status=JobPost.Status.REVIEW).select_related("client", "category").order_by("created"), "repeat": repeat, "disputes": Dispute.objects.filter(outcome="").select_related("booking", "opened_by"), "pending": pending, "stats": stats, "categories": [(c, round(100 * c.n / top)) for c in categories]})
+    return render(request, "accounts/admin_dashboard.html", {"reported_posts": reported, "pictures": User.objects.exclude(avatar="").filter(avatar_approved=False, is_active=True).order_by("date_joined"), "payouts": payouts, "repeat_blocked": repeat_blocked, "safety": safety, "review_posts": JobPost.objects.filter(status=JobPost.Status.REVIEW).select_related("client", "category").order_by("created"), "repeat": repeat, "disputes": Dispute.objects.filter(outcome="").select_related("booking", "opened_by"), "pending": pending, "stats": stats, "trend": monthly_trend(), "categories": [(c, round(100 * c.n / top)) for c in categories]})
 
 
 @staff_member_required

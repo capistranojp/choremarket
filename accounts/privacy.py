@@ -48,6 +48,7 @@ def export(user):
         "reviews_written": [{"booking": r.booking_id, "rating": r.rating, "comment": r.comment, "written": r.created} for r in Review.objects.filter(booking__client=user)],
         "wallet_history": [{"kind": e.kind, "amount": e.amount, "date": e.created, "booking": e.booking_id} for e in user.ledger.all()],
         "payouts": [{"amount": p.amount, "pay_to": p.pay_to, "status": p.status, "requested": p.created} for p in user.payouts.all()],
+        "saved_providers": [{"provider": name(r.provider), "saved": r.created} for r in user.saved_providers.select_related("provider")],
         "notifications": [{"text": n.text, "date": n.created} for n in user.notifications.all()],
         "photos_uploaded": [{"booking": p.booking_id, "kind": p.kind, "date": p.created} for p in JobPhoto.objects.filter(uploaded_by=user)],
     }
@@ -84,6 +85,8 @@ def anonymise(user):
         post.image.delete(save=False)
         post.delete()
     user.availability.all().delete()
+    user.saved_providers.all().delete()
+    user.saved_by.all().delete()
     user.birth_date, user.gender, user.education, user.base_location, user.emergency_name, user.emergency_phone = None, "", "", "", "", ""
     user.email = user.phone = user.phone_code_hash = ""
     user.email_verified = user.phone_verified = False

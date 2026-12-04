@@ -7,6 +7,7 @@ from django.conf import settings
 from django.contrib.admin.views.decorators import staff_member_required
 from django.core.mail import send_mail
 from django.db.models import Count, Sum
+from django.db.models.functions import TruncMonth
 from django.http import Http404, HttpResponse
 from django.shortcuts import render
 from django.utils import timezone
@@ -188,3 +189,25 @@ def send_monthly():
         send_mail(f"{settings.SITE_NAME}: {first:%B %Y} summary", text, None, emails, fail_silently=True)
     audit.log(None, "report.monthly", month, f"emailed {len(emails)} staff")
     return len(emails)
+
+
+def monthly_trend(months=6):
+    """Bookings made, provider earnings and platform fees for each of the last `months` calendar months (oldest first), with bar heights in percent."""
+    today = timezone.localdate()
+    y, m = today.year, today.month
+    keys = []
+    for _ in range(months):
+        keys.append((y, m))
+        y, m = (y, m - 1) if m > 1 else (y - 1, 12)
+    keys.reverse()
+    start = timezone.make_aware(datetime(keys[0][0], keys[0][1], 1))
+    by_month = lambda qs, f, **agg: {(r["m"].year, r["m"].month): r["v"] or 0 for r in qs.filter(**{f + "__gte": start}).annotate(m=TruncMonth(f)).values("m").annotate(v=agg.get("v", Count("pk")))}
+    made = by_month(Booking.objects.all(), "created")
+    earned = by_month(LedgerEntry.objects.filter(kind="release"), "created", v=Sum("amount"))
+    fees = {k: -v for k, v in by_month(LedgerEntry.objects.filter(kind="commission"), "created", v=Sum("amount")).items()}
+    rows = [{"label": date(y, m, 1).strftime("%b"), "year": y, "bookings": made.get((y, m), 0), "earned": earned.get((y, m), 0), "fees": fees.get((y, m), 0)} for y, m in keys]
+    for field in ("bookings", "fees"):
+        top = max((r[field] for r in rows), default=0) or 1
+        for r in rows:
+            r[field + "_pct"] = round(100 * r[field] / top)
+    return rows

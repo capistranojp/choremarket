@@ -194,3 +194,15 @@ class AuditEntry(models.Model):
     def delete(self, *args, **kwargs):
         raise PermissionError("Audit entries cannot be deleted.")
         # shortcut: queryset.delete() and raw SQL can still remove rows; add a database trigger or ship the log elsewhere if that matters.
+
+
+class SavedProvider(models.Model):
+    """A client's shortlist of providers they want to find again."""
+
+    client = models.ForeignKey(User, on_delete=models.CASCADE, related_name="saved_providers")
+    provider = models.ForeignKey(User, on_delete=models.CASCADE, related_name="saved_by")
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created"]
+        constraints = [models.UniqueConstraint(fields=["client", "provider"], name="one_save_each")]

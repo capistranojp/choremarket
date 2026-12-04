@@ -8,6 +8,7 @@ from django.views.static import serve
 from . import cron
 
 urlpatterns = [
+    path("i18n/", include("django.conf.urls.i18n")),  # set_language: the English/Filipino switch in the footer
     path("terms/", TemplateView.as_view(template_name="legal/terms.html"), name="terms"),
     path("privacy/", TemplateView.as_view(template_name="legal/privacy.html"), name="privacy"),
     path("refunds/", TemplateView.as_view(template_name="legal/refunds.html"), name="refunds"),
