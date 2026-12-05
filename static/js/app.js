@@ -12,6 +12,17 @@
   });
   document.addEventListener("htmx:afterRequest", function () { root.classList.remove("cm-loading"); });
 
+  // Dark mode: the head script theme.js sets the first value; this button flips it and remembers the choice on this device.
+  function syncTheme() { var dark = root.getAttribute("data-bs-theme") === "dark"; document.querySelectorAll("[data-theme-toggle]").forEach(function (b) { b.setAttribute("aria-pressed", dark); }); }
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest("[data-theme-toggle]")) return;
+    var next = root.getAttribute("data-bs-theme") === "dark" ? "light" : "dark";
+    root.setAttribute("data-bs-theme", next);
+    try { localStorage.setItem("cm-theme", next); } catch (err) {}
+    syncTheme();
+  });
+  document.addEventListener("htmx:load", syncTheme);
+
   // Bell, message counts and pop-ups for signed-in people. URLs come from #cm-config, which only exists when signed in.
   var timer = null;
   function cfg(name) { var c = document.getElementById("cm-config"); return c ? c.dataset[name] : ""; }

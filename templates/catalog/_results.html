@@ -1,5 +1,5 @@
-<div class="results">
-  <p class="text-muted">{{ services.paginator.count }} provider{{ services.paginator.count|pluralize }} found</p>
-  <div class="d-grid gap-3">{% for s in services %}{% include "catalog/_card.html" %}{% empty %}<p>No services match your filters.</p>{% endfor %}</div>
+{% load i18n %}<div class="results">
+  <p class="text-muted">{% blocktrans count n=services.paginator.count %}{{ n }} provider found{% plural %}{{ n }} providers found{% endblocktrans %}</p>
+  <div class="d-grid gap-3">{% for s in services %}{% include "catalog/_card.html" %}{% empty %}<p>{% trans 'No services match your filters.' %}</p>{% endfor %}</div>
   {% include "_pager.html" with page=services %}
 </div>

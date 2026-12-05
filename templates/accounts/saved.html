@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans 'Saved providers' %} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{% trans 'Saved providers' %}</h1>
+{% for r in rows %}{% with p=r.provider %}
+<div class="card p-3 mb-2 d-flex flex-row align-items-center gap-3">
+  {% include "_avatar.html" with u=p size=56 %}
+  <div class="flex-grow-1"><a class="fw-semibold text-decoration-none" href="{% url 'person' p.pk %}">{{ p.get_full_name|default:p.username }}</a>{% include "_verified.html" %}<br>
+    <small class="text-muted">{% if r.rating %}<i class="bi bi-star-fill text-warning" aria-hidden="true"></i> {{ r.rating|floatformat:1 }}{% else %}{% trans 'No reviews yet' %}{% endif %}</small></div>
+  <a class="btn btn-primary btn-sm" href="{% url 'person' p.pk %}"><i class="bi bi-person" aria-hidden="true"></i><span class="ms-2">{% trans 'View services' %}</span></a>
+  <form method="post" action="{% url 'saved_toggle' p.pk %}">{% csrf_token %}<button class="btn btn-outline-secondary btn-sm" title="{% trans 'Remove from saved' %}" aria-label="{% blocktrans with n=p.first_name|default:p.username %}Remove {{ n }} from saved{% endblocktrans %}"><i class="bi bi-heart-fill" aria-hidden="true"></i><span class="ms-2">{% trans 'Remove' %}</span></button></form>
+</div>
+{% endwith %}{% empty %}
+<div class="card p-4 text-center text-muted"><p class="mb-2">{% trans 'You have not saved anyone yet.' %}</p><p class="mb-0">{% blocktrans %}Open a provider's page and press <strong>Save</strong> to keep them here.{% endblocktrans %}</p></div>
+{% endfor %}
+{% endblock %}

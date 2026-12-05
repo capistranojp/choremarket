@@ -1,0 +1,283 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Extra Hand\n"
+"Language: tl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1 && n != 2 && n != 3 && (n % 10 == 4 || n % 10 == 6 || n % 10 == 9));\n"
+
+msgid "Back"
+msgstr "Bumalik"
+
+msgid "Search services"
+msgstr "Maghanap ng serbisyo"
+
+msgid "Notifications"
+msgstr "Mga abiso"
+
+msgid "Mark all as read and close"
+msgstr "Markahan lahat bilang nabasa at isara"
+
+msgid "Mark all read"
+msgstr "Markahan lahat bilang nabasa"
+
+msgid "Loading…"
+msgstr "Naglo-load…"
+
+msgid "Your account"
+msgstr "Iyong account"
+
+msgid "Your account menu"
+msgstr "Menu ng iyong account"
+
+msgid "See your profile"
+msgstr "Tingnan ang iyong profile"
+
+msgid "Edit details and settings"
+msgstr "I-edit ang detalye at setting"
+
+msgid "My data and privacy"
+msgstr "Aking datos at privacy"
+
+msgid "Log out"
+msgstr "Mag-log out"
+
+msgid "Log in"
+msgstr "Mag-log in"
+
+msgid "Sign up"
+msgstr "Mag-sign up"
+
+msgid "Skip to main content"
+msgstr "Lumaktaw sa pangunahing nilalaman"
+
+msgid "Terms of use"
+msgstr "Mga tuntunin ng paggamit"
+
+msgid "Privacy policy"
+msgstr "Patakaran sa privacy"
+
+msgid "Refund policy"
+msgstr "Patakaran sa refund"
+
+msgid "About"
+msgstr "Tungkol sa amin"
+
+msgid ""
+"We only use cookies that keep you signed in, protect forms and remember your"
+" language. No ads, no tracking."
+msgstr ""
+"Cookies lang na nagpapanatili ng iyong login, nagpoprotekta sa mga form at "
+"nagtatanda ng iyong wika ang gamit namin. Walang ads, walang tracking."
+
+msgid "Cookie policy"
+msgstr "Patakaran sa cookies"
+
+msgid "Got it"
+msgstr "Sige"
+
+msgid "Get everyday chores done by people you can trust"
+msgstr ""
+"Ipagawa ang mga gawaing bahay at errand sa mga taong mapagkakatiwalaan mo"
+
+msgid ""
+"Book verified local providers for laundry, groceries, cleaning, repairs and "
+"more. Pay safely and rate every job."
+msgstr ""
+"Mag-book ng mga beripikadong provider sa inyong lugar para sa labada, "
+"grocery, paglilinis, pagkukumpuni at iba pa. Ligtas ang bayad at maaari mong"
+" i-rate ang bawat trabaho."
+
+msgid "What do you need help with?"
+msgstr "Anong tulong ang kailangan mo?"
+
+msgid "Search"
+msgstr "Maghanap"
+
+msgid "Browse by category"
+msgstr "Mag-browse ayon sa kategorya"
+
+msgid "No categories yet. Add some in the admin."
+msgstr "Wala pang kategorya. Magdagdag sa admin."
+
+msgid "Popular providers"
+msgstr "Mga sikat na provider"
+
+msgid "No approved providers yet."
+msgstr "Wala pang aprubadong provider."
+
+msgid "Browse services"
+msgstr "Maghanap ng serbisyo"
+
+msgid "Filters"
+msgstr "Mga filter"
+
+msgid "Category"
+msgstr "Kategorya"
+
+msgid "All"
+msgstr "Lahat"
+
+msgid "Max price (₱)"
+msgstr "Pinakamataas na presyo (₱)"
+
+msgid "Minimum rating"
+msgstr "Pinakamababang rating"
+
+msgid "Any"
+msgstr "Anuman"
+
+msgid "Distance"
+msgstr "Layo"
+
+msgid "Location set. Update it"
+msgstr "Naitakda na ang lokasyon. I-update"
+
+msgid "Use my location"
+msgstr "Gamitin ang aking lokasyon"
+
+msgid "Your location is only used for this search. It is not saved."
+msgstr ""
+"Sa paghahanap na ito lang gagamitin ang iyong lokasyon. Hindi ito sine-save."
+
+msgid "Within"
+msgstr "Sa loob ng"
+
+msgid "Any distance"
+msgstr "Anumang layo"
+
+msgid "Sort by"
+msgstr "Pagsunud-sunurin ayon sa"
+
+msgid "Newest"
+msgstr "Pinakabago"
+
+msgid "Top rated"
+msgstr "Pinakamataas ang rating"
+
+msgid "Nearest"
+msgstr "Pinakamalapit"
+
+msgid "Lowest price"
+msgstr "Pinakamababang presyo"
+
+msgid "No services match your filters."
+msgstr "Walang serbisyong tumutugma sa iyong mga filter."
+
+msgid "New"
+msgstr "Bago"
+
+msgid "Saved providers"
+msgstr "Mga naka-save na provider"
+
+msgid "No reviews yet"
+msgstr "Wala pang review"
+
+msgid "View services"
+msgstr "Tingnan ang mga serbisyo"
+
+msgid "Remove from saved"
+msgstr "Alisin sa naka-save"
+
+msgid "Remove"
+msgstr "Alisin"
+
+msgid "You have not saved anyone yet."
+msgstr "Wala ka pang na-save."
+
+msgid "Save this provider"
+msgstr "I-save ang provider na ito"
+
+msgid "Saved"
+msgstr "Naka-save"
+
+msgid "Save"
+msgstr "I-save"
+
+msgid "Incoming requests"
+msgstr "Mga papasok na request"
+
+msgid "My bookings"
+msgstr "Aking mga booking"
+
+msgid "Book again"
+msgstr "Mag-book muli"
+
+msgid "Receipt"
+msgstr "Resibo"
+
+msgid "Rate provider"
+msgstr "I-rate ang provider"
+
+msgid "Rate client"
+msgstr "I-rate ang client"
+
+msgid "Finish job"
+msgstr "Tapusin ang trabaho"
+
+msgid ", %(n)s unread"
+msgstr ", %(n)s hindi pa nabasa"
+
+msgid "Within %(r)s km"
+msgstr "Sa loob ng %(r)s km"
+
+msgid "%(d)s km away"
+msgstr "%(d)s km ang layo"
+
+msgid "From ₱%(p)s"
+msgstr "Mula ₱%(p)s"
+
+msgid "Remove %(n)s from saved"
+msgstr "Alisin si %(n)s sa naka-save"
+
+msgid "Book %(n)s again"
+msgstr "Mag-book muli ng %(n)s"
+
+msgid ""
+"Open a provider's page and press <strong>Save</strong> to keep them here."
+msgstr ""
+"Buksan ang pahina ng isang provider at pindutin ang <strong>I-save</strong> "
+"para manatili sila rito."
+
+msgid "Jobs near you"
+msgstr "Mga trabahong malapit"
+
+msgid "All jobs"
+msgstr "Lahat ng trabaho"
+
+msgid "My services"
+msgstr "Aking mga serbisyo"
+
+msgid "My calendar"
+msgstr "Aking kalendaryo"
+
+msgid "Job posts"
+msgstr "Mga job post"
+
+msgid "Messages"
+msgstr "Mga mensahe"
+
+msgid "Payments"
+msgstr "Mga bayad"
+
+msgid "Admin"
+msgstr "Admin"
+
+msgid "Browse"
+msgstr "Maghanap"
+
+msgid "Jobs"
+msgstr "Trabaho"
+
+msgid "Bookings"
+msgstr "Mga booking"
+
+msgid "%(n)s provider found"
+msgid_plural "%(n)s providers found"
+msgstr[0] "%(n)s provider ang nahanap"
+msgstr[1] "%(n)s provider ang nahanap"
+
+msgid "Dark mode"
+msgstr "Madilim na tema"

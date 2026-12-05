@@ -1,31 +1,31 @@
-{% extends "base.html" %}
-{% block title %}Browse services · {{ SITE_NAME }}{% endblock %}
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans 'Browse services' %} · {{ SITE_NAME }}{% endblock %}
 {% block content %}
-<h1 class="mb-4">Browse services</h1>
+<h1 class="mb-4">{% trans 'Browse services' %}</h1>
 <div class="row g-4">
   <form class="col-md-4 card p-3 align-self-start" hx-get="{% url 'search' %}" hx-target="#results" hx-trigger="change, keyup delay:300ms from:#q" hx-push-url="true">
-    <h2 class="h5">Filters</h2>
-    <label class="form-label fw-semibold mt-2" for="q">Search</label>
+    <h2 class="h5">{% trans 'Filters' %}</h2>
+    <label class="form-label fw-semibold mt-2" for="q">{% trans 'Search' %}</label>
     <input class="form-control" id="q" name="q" value="{{ g.q }}">
-    <label class="form-label fw-semibold mt-3" for="category">Category</label>
-    <select class="form-select" id="category" name="category"><option value="">All</option>
+    <label class="form-label fw-semibold mt-3" for="category">{% trans 'Category' %}</label>
+    <select class="form-select" id="category" name="category"><option value="">{% trans 'All' %}</option>
       {% for c in categories %}<option value="{{ c.slug }}" {% if g.category == c.slug %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>
-    <label class="form-label fw-semibold mt-3" for="max_price">Max price (₱)</label>
+    <label class="form-label fw-semibold mt-3" for="max_price">{% trans 'Max price (₱)' %}</label>
     <input class="form-control" id="max_price" name="max_price" type="number" min="0" value="{{ g.max_price }}">
-    <label class="form-label fw-semibold mt-3" for="min_rating">Minimum rating</label>
+    <label class="form-label fw-semibold mt-3" for="min_rating">{% trans 'Minimum rating' %}</label>
     <select class="form-select" id="min_rating" name="min_rating">
-      <option value="">Any</option>{% for r in "345" %}<option value="{{ r }}" {% if g.min_rating == r %}selected{% endif %}>{{ r }}+</option>{% endfor %}</select>
-    <label class="form-label fw-semibold mt-3">Distance</label>
+      <option value="">{% trans 'Any' %}</option>{% for r in "345" %}<option value="{{ r }}" {% if g.min_rating == r %}selected{% endif %}>{{ r }}+</option>{% endfor %}</select>
+    <label class="form-label fw-semibold mt-3">{% trans 'Distance' %}</label>
     <input type="hidden" name="lat" id="lat" value="{{ g.lat }}"><input type="hidden" name="lng" id="lng" value="{{ g.lng }}">
-    <button type="button" class="btn {% if located %}btn-primary{% else %}btn-outline-primary{% endif %} w-100" id="locate" title="{% if located %}Location set. Update it{% else %}Use my location{% endif %}" aria-label="{% if located %}Location set. Update it{% else %}Use my location{% endif %}"><i class="bi bi-geo-alt{% if located %}-fill{% endif %}" aria-hidden="true"></i><span class="ms-2">{% if located %}Location set. Update it{% else %}Use my location{% endif %}</span></button>
-    <p class="small text-muted mt-1 mb-2" id="locate-note">Your location is only used for this search. It is not saved.</p>
-    <select class="form-select" id="radius" name="radius" aria-label="Within">
-      <option value="">Any distance</option>{% for r in radii %}<option value="{{ r }}" {% if g.radius == r %}selected{% endif %}>Within {{ r }} km</option>{% endfor %}</select>
-    <label class="form-label fw-semibold mt-3" for="sort">Sort by</label>
-    <select class="form-select" id="sort" name="sort"><option value="">Newest</option>
-      <option value="rating" {% if g.sort == "rating" %}selected{% endif %}>Top rated</option>
-      <option value="distance" {% if g.sort == "distance" %}selected{% endif %}>Nearest</option>
-      <option value="price" {% if g.sort == "price" %}selected{% endif %}>Lowest price</option></select>
+    <button type="button" class="btn {% if located %}btn-primary{% else %}btn-outline-primary{% endif %} w-100" id="locate" title="{% if located %}{% trans 'Location set. Update it' %}{% else %}{% trans 'Use my location' %}{% endif %}" aria-label="{% if located %}{% trans 'Location set. Update it' %}{% else %}{% trans 'Use my location' %}{% endif %}"><i class="bi bi-geo-alt{% if located %}-fill{% endif %}" aria-hidden="true"></i><span class="ms-2">{% if located %}{% trans 'Location set. Update it' %}{% else %}{% trans 'Use my location' %}{% endif %}</span></button>
+    <p class="small text-muted mt-1 mb-2" id="locate-note">{% trans 'Your location is only used for this search. It is not saved.' %}</p>
+    <select class="form-select" id="radius" name="radius" aria-label="{% trans 'Within' %}">
+      <option value="">{% trans 'Any distance' %}</option>{% for r in radii %}<option value="{{ r }}" {% if g.radius == r %}selected{% endif %}>{% blocktrans with r=r %}Within {{ r }} km{% endblocktrans %}</option>{% endfor %}</select>
+    <label class="form-label fw-semibold mt-3" for="sort">{% trans 'Sort by' %}</label>
+    <select class="form-select" id="sort" name="sort"><option value="">{% trans 'Newest' %}</option>
+      <option value="rating" {% if g.sort == "rating" %}selected{% endif %}>{% trans 'Top rated' %}</option>
+      <option value="distance" {% if g.sort == "distance" %}selected{% endif %}>{% trans 'Nearest' %}</option>
+      <option value="price" {% if g.sort == "price" %}selected{% endif %}>{% trans 'Lowest price' %}</option></select>
   </form>
   <div class="col-md-8" id="results">{% include "catalog/_results.html" %}</div>
 </div>

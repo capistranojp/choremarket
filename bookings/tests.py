@@ -2343,3 +2343,58 @@ class NewRulesTests(Base):
         page = self.client.get(reverse("admin_dashboard"))
         for text in (b.address, "+639170001111", "Mum", "tel:911"):
             self.assertContains(page, text)
+
+
+class SavedProviderTests(Base):
+    def test_a_client_saves_and_removes_a_provider(self):
+        from accounts.models import SavedProvider
+        self.client.force_login(self.client_user)
+        url = reverse("saved_toggle", args=[self.provider.pk])
+        self.assertRedirects(self.client.post(url, {"next": f"/accounts/people/{self.provider.pk}/"}), f"/accounts/people/{self.provider.pk}/")
+        self.assertTrue(SavedProvider.objects.filter(client=self.client_user, provider=self.provider).exists())
+        self.assertContains(self.client.get(reverse("saved")), "ana")
+        self.client.post(url)
+        self.assertFalse(SavedProvider.objects.exists())
+
+    def test_saving_twice_never_makes_two_rows_and_next_cannot_leave_the_site(self):
+        from accounts.models import SavedProvider
+        self.client.force_login(self.client_user)
+        url = reverse("saved_toggle", args=[self.provider.pk])
+        r = self.client.post(url, {"next": "//evil.example"})
+        self.assertRedirects(r, reverse("saved"))
+        self.assertEqual(SavedProvider.objects.count(), 1)
+
+    def test_providers_cannot_save_and_unapproved_providers_cannot_be_saved(self):
+        self.client.force_login(self.provider)
+        self.assertEqual(self.client.post(reverse("saved_toggle", args=[self.provider.pk])).status_code, 403)
+        self.assertEqual(self.client.get(reverse("saved")).status_code, 403)
+        self.profile.approved = False
+        self.profile.save()
+        self.client.force_login(self.client_user)
+        self.assertEqual(self.client.post(reverse("saved_toggle", args=[self.provider.pk])).status_code, 404)
+
+    def test_saved_list_hides_a_provider_who_is_no_longer_approved(self):
+        from accounts.models import SavedProvider
+        SavedProvider.objects.create(client=self.client_user, provider=self.provider)
+        self.profile.approved = False
+        self.profile.save()
+        self.client.force_login(self.client_user)
+        self.assertNotContains(self.client.get(reverse("saved")), "ana")
+
+    def test_the_save_is_in_the_data_export_and_gone_after_deleting_the_account(self):
+        from accounts.models import SavedProvider
+        SavedProvider.objects.create(client=self.client_user, provider=self.provider)
+        self.client.force_login(self.client_user)
+        self.assertIn("saved_providers", self.client.get(reverse("export_data")).json())
+        self.client.post(reverse("delete_account"), {"password": "x"})
+        self.assertFalse(SavedProvider.objects.exists())
+
+    def test_book_again_shows_for_a_completed_job_and_not_when_the_package_is_gone(self):
+        b = self.book(status=Booking.Status.COMPLETED)
+        self.client.force_login(self.client_user)
+        again = reverse("bookings:create", args=[self.pkg.pk])
+        self.assertContains(self.client.get(reverse("bookings:mine")), f'href="{again}"')
+        self.pkg.retired = True
+        self.pkg.save()
+        self.assertNotContains(self.client.get(reverse("bookings:mine")), f'href="{again}"')
+        self.assertTrue(b.pk)

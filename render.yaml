@@ -21,8 +21,8 @@ services:
         value: "1"
       - key: CRON_SECRET
         generateValue: true
-      - key: CODE_CHANNEL          # the demo emails the 6-digit code; the SMS (Semaphore) code stays in the app for real use
-        value: email
+      - key: CODE_CHANNEL          # the demo uses an authenticator app (Google Authenticator) for the 6-digit code; no email or SMS service needed
+        value: app
       - key: BREVO_API_KEY         # free email over HTTPS (Render's free plan blocks SMTP ports). Leave empty to show codes on screen instead
         sync: false
       - key: FCM_SERVICE_ACCOUNT   # optional: Firebase service-account JSON (one line) for push alerts to the Android app

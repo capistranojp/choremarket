@@ -28,6 +28,7 @@ from payments.models import LedgerEntry, Payout
 from notifications.service import notify
 
 from . import audit, emailcheck, phone, privacy, throttle, twofa
+from .reports import monthly_trend
 from .forms import ProfileForm, SignupForm
 from .models import AuditEntry, ProfilePost, ProviderProfile, StaffDevice, User
 
@@ -142,6 +143,8 @@ def _try_send(user):
 @login_required
 def verify_phone(request):
     user = request.user
+    if settings.CODE_CHANNEL == "app" and not user.phone_verified:
+        return _verify_with_app(request)
     if request.method == "POST" and not user.phone_verified:
         if "send" in request.POST:
             if settings.CODE_CHANNEL == "email" and not user.email:
@@ -168,6 +171,32 @@ def verify_phone(request):
                 return redirect("bookings:mine")
         return redirect("verify_phone")
     return render(request, "accounts/verify_phone.html")
+
+
+def _verify_with_app(request):
+    """CODE_CHANNEL=app: the person adds a secret to an authenticator app (Google Authenticator) and types the code it shows. Needs no email or SMS service."""
+    user = request.user
+    device = StaffDevice.objects.filter(user=user).first() or StaffDevice.objects.create(user=user, secret=twofa.new_secret())
+    if request.method == "POST":
+        key = f"2fa:{user.pk}"
+        if throttle.blocked(key, 5):
+            messages.error(request, TOO_MANY)
+        elif not user.phone:
+            messages.error(request, "Add your phone number on your profile first.")
+        elif twofa.check(device, request.POST.get("code")):
+            if problem := phone.mark_verified(user):
+                messages.error(request, problem)
+            else:
+                device.confirmed = True
+                device.save(update_fields=["confirmed"])
+                messages.success(request, "Account verified. You can now book and accept jobs.")
+                return redirect("bookings:mine")
+        else:
+            throttle.record(key, 15 * throttle.MINUTE)
+            messages.error(request, "That code is not right.")
+        return redirect("verify_phone")
+    secret = " ".join(device.secret[i : i + 4] for i in range(0, 32, 4))
+    return render(request, "accounts/verify_phone.html", {"app_secret": secret, "app_uri": twofa.uri(user, device.secret)})
 
 
 @staff_member_required
@@ -220,7 +249,7 @@ def admin_dashboard(request):
                       .values("actor", "actor__username").annotate(n=Count("pk")).filter(n__gte=3).order_by("-n"))
     payouts = Payout.objects.filter(status="requested").select_related("provider").order_by("created")
     reported = ProfilePost.objects.filter(reports__isnull=False).distinct().select_related("user").prefetch_related("reports__reporter")
-    return render(request, "accounts/admin_dashboard.html", {"reported_posts": reported, "pictures": User.objects.exclude(avatar="").filter(avatar_approved=False, is_active=True).order_by("date_joined"), "payouts": payouts, "repeat_blocked": repeat_blocked, "safety": safety, "review_posts": JobPost.objects.filter(status=JobPost.Status.REVIEW).select_related("client", "category").order_by("created"), "repeat": repeat, "disputes": Dispute.objects.filter(outcome="").select_related("booking", "opened_by"), "pending": pending, "stats": stats, "categories": [(c, round(100 * c.n / top)) for c in categories]})
+    return render(request, "accounts/admin_dashboard.html", {"reported_posts": reported, "pictures": User.objects.exclude(avatar="").filter(avatar_approved=False, is_active=True).order_by("date_joined"), "payouts": payouts, "repeat_blocked": repeat_blocked, "safety": safety, "review_posts": JobPost.objects.filter(status=JobPost.Status.REVIEW).select_related("client", "category").order_by("created"), "repeat": repeat, "disputes": Dispute.objects.filter(outcome="").select_related("booking", "opened_by"), "pending": pending, "stats": stats, "trend": monthly_trend(), "categories": [(c, round(100 * c.n / top)) for c in categories]})
 
 
 @staff_member_required

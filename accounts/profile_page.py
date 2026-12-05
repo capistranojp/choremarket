@@ -16,7 +16,7 @@ from notifications.service import notify
 
 from . import audit, schedule
 from .forms import PostForm
-from .models import PostReport, ProfilePost, User
+from .models import PostReport, ProfilePost, SavedProvider, User
 
 
 def show(request, person):
@@ -36,6 +36,8 @@ def show(request, person):
         "post": getattr(person, "profile_post", None), "post_form": PostForm(instance=getattr(person, "profile_post", None)) if request.user == person else None,
         "reported": PostReport.objects.filter(post__user=person, reporter=request.user).exists() if request.user.is_authenticated else False,
     }
+    if provider and request.user.is_authenticated and not request.user.is_provider:
+        ctx["is_saved"] = SavedProvider.objects.filter(client=request.user, provider=person).exists()
     if provider:
         today = timezone.localdate()
         ctx.update(services=listed_services().filter(provider=person), cal=schedule.days(person, today, 14), cal_ok=schedule.week_confirmed(person, schedule.monday(today)))
