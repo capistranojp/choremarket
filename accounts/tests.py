@@ -18,6 +18,7 @@ from payments.models import Payout
 
 from . import phone, throttle, twofa
 from .mail_brevo import EmailBackend as BrevoBackend
+from . import mail_gmail
 from .models import AuditEntry, ProviderProfile, StaffDevice, Throttle, User
 
 SENT = []
@@ -602,6 +603,42 @@ class BrevoBackendTests(TestCase):
             self.assertEqual(BrevoBackend(fail_silently=True).send_messages([self.message()]), 0)
 
 
+@override_settings(GMAIL_CLIENT_ID="id", GMAIL_CLIENT_SECRET="sec", GMAIL_REFRESH_TOKEN="refresh")
+class GmailBackendTests(TestCase):
+    def setUp(self):
+        mail_gmail._token.update(value="", expires=0.0)
+
+    def message(self):
+        return EmailMessage("Hi", "Body text", "Extra Hand <me@gmail.com>", ["a@example.com"])
+
+    def fake(self, send_error=None):
+        def urlopen(request, timeout=0):
+            if request.full_url == mail_gmail.TOKEN_URL:
+                return io.BytesIO(json.dumps({"access_token": "tok", "expires_in": 3600}).encode())
+            if send_error:
+                raise send_error
+            return io.BytesIO(b"{}")
+        return mock.patch("urllib.request.urlopen", side_effect=urlopen)
+
+    def test_refreshes_a_token_once_then_posts_the_raw_message_with_it(self):
+        with self.fake() as op:
+            sent = mail_gmail.EmailBackend().send_messages([self.message(), self.message()])
+        urls = [c.args[0].full_url for c in op.call_args_list]
+        self.assertEqual((sent, urls), (2, [mail_gmail.TOKEN_URL, mail_gmail.SEND_URL, mail_gmail.SEND_URL]))
+        request = op.call_args.args[0]
+        self.assertEqual(request.get_header("Authorization"), "Bearer tok")
+        import base64
+        raw = base64.urlsafe_b64decode(json.loads(request.data)["raw"]).decode()
+        self.assertIn("To: a@example.com", raw)
+        self.assertIn("Body text", raw)
+
+    def test_a_failure_raises_unless_silenced(self):
+        with self.fake(OSError("down")):
+            with self.assertRaises(OSError):
+                mail_gmail.EmailBackend().send_messages([self.message()])
+            self.assertEqual(mail_gmail.EmailBackend(fail_silently=True).send_messages([self.message()]), 0)
+
+
 def picture(fmt="PNG", size=(40, 20)):
     from PIL import Image
 
@@ -752,45 +789,3 @@ class AdminTrendTests(TestCase):
         r = self.client.get(reverse("admin_dashboard"))
         self.assertContains(r, "Bookings made, last 6 months")
         self.assertContains(r, "Platform fees, last 6 months")
-
-
-@override_settings(CODE_CHANNEL="app")
-class AuthenticatorAppCodeTests(TestCase):
-    """CODE_CHANNEL=app: the account is verified by a code from Google Authenticator (or any TOTP app); nothing is emailed or texted."""
-
-    def setUp(self):
-        self.user = User.objects.create_user("app1", password="x", email="a@example.com", phone="+639171234555")
-        self.client.force_login(self.user)
-
-    def code(self):
-        from .models import StaffDevice
-        return twofa.code_at(StaffDevice.objects.get(user=self.user).secret, int(__import__("time").time() // 30))
-
-    def test_page_shows_setup_key_and_a_right_code_verifies(self):
-        r = self.client.get(reverse("verify_phone"))
-        self.assertContains(r, "Enter a setup key")
-        self.assertEqual(mail.outbox, [])
-        self.client.post(reverse("verify_phone"), {"code": self.code()})
-        self.user.refresh_from_db()
-        self.assertTrue(self.user.phone_verified)
-
-    def test_wrong_code_does_not_verify(self):
-        self.client.get(reverse("verify_phone"))
-        self.client.post(reverse("verify_phone"), {"code": "000000"})
-        self.user.refresh_from_db()
-        self.assertFalse(self.user.phone_verified)
-
-    def test_number_already_verified_elsewhere_is_refused(self):
-        User.objects.create_user("other", password="x", phone="+639171234555", phone_verified=True)
-        self.client.get(reverse("verify_phone"))
-        self.client.post(reverse("verify_phone"), {"code": self.code()})
-        self.user.refresh_from_db()
-        self.assertFalse(self.user.phone_verified)
-
-    def test_too_many_wrong_codes_are_throttled(self):
-        self.client.get(reverse("verify_phone"))
-        for _ in range(6):
-            self.client.post(reverse("verify_phone"), {"code": "000000"})
-        self.client.post(reverse("verify_phone"), {"code": self.code()})
-        self.user.refresh_from_db()
-        self.assertFalse(self.user.phone_verified)

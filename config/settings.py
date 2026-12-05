@@ -236,10 +236,13 @@ SMS_SENDER = os.environ.get("SMS_SENDER") or ("accounts.sms_semaphore.send" if S
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-# Email, in order of preference: BREVO_API_KEY (HTTPS, works on free hosts that block SMTP ports), EMAIL_HOST (SMTP), otherwise emails print to the
+# Email, in order of preference: GMAIL_REFRESH_TOKEN (Gmail over HTTPS), BREVO_API_KEY (HTTPS; both work on free hosts that block SMTP ports), EMAIL_HOST (SMTP), otherwise emails print to the
 # console in development and are dropped in production.
 BREVO_API_KEY = os.environ.get("BREVO_API_KEY", "")
-if BREVO_API_KEY:
+GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, GMAIL_REFRESH_TOKEN = (os.environ.get(k, "") for k in ("GMAIL_CLIENT_ID", "GMAIL_CLIENT_SECRET", "GMAIL_REFRESH_TOKEN"))
+if GMAIL_CLIENT_ID and GMAIL_CLIENT_SECRET and GMAIL_REFRESH_TOKEN:
+    MAILERS = {"default": {"BACKEND": "accounts.mail_gmail.EmailBackend"}}
+elif BREVO_API_KEY:
     MAILERS = {"default": {"BACKEND": "accounts.mail_brevo.EmailBackend"}}
 elif os.environ.get("EMAIL_HOST"):
     MAILERS = {"default": {"BACKEND": "django.core.mail.backends.smtp.EmailBackend", "OPTIONS": {
@@ -247,15 +250,15 @@ elif os.environ.get("EMAIL_HOST"):
         "username": os.environ.get("EMAIL_USER", ""), "password": os.environ.get("EMAIL_PASSWORD", "")}}}
 else:
     MAILERS = {"default": {"BACKEND": "django.core.mail.backends.%s.EmailBackend" % ("console" if DEBUG else "dummy")}}
-EMAIL_LIVE = bool(BREVO_API_KEY or os.environ.get("EMAIL_HOST"))  # real email goes out, so demo mode has no need to show links on screen
+EMAIL_LIVE = MAILERS["default"]["BACKEND"].rsplit(".", 2)[-2] not in ("console", "dummy")  # real email goes out, so demo mode has no need to show links on screen
 
 # Push alerts to the Android app (Firebase Cloud Messaging). Paste the service-account JSON from Firebase project settings; empty = no push.
 FCM_SERVICE_ACCOUNT = os.environ.get("FCM_SERVICE_ACCOUNT", "")
 
 # How the 6-digit verification code is delivered: "sms" (SMS_SENDER, the Semaphore code) or "email". The demo uses email so it needs no SMS credits.
-CODE_CHANNEL = os.environ.get("CODE_CHANNEL") or ("app" if DEMO_MODE else "sms")
-if CODE_CHANNEL not in ("sms", "email", "app"):
-    raise RuntimeError('CODE_CHANNEL must be "sms", "email" or "app".')
+CODE_CHANNEL = os.environ.get("CODE_CHANNEL") or ("email" if DEMO_MODE else "sms")
+if CODE_CHANNEL not in ("sms", "email"):
+    raise RuntimeError('CODE_CHANNEL must be "sms" or "email".')
 
 
 # Error reporting: set SENTRY_DSN and `pip install sentry-sdk` to be told about server errors. Does nothing otherwise.
