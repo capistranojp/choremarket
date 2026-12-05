@@ -2277,9 +2277,9 @@ class NewRulesTests(Base):
 
         d = timezone.localdate() + timedelta(days=2)
         self.client.force_login(self.provider)
-        self.client.post(reverse("calendar"), {f"day-{d}": "free", f"from-{d}": "17:00", f"to-{d}": "09:00"})
+        self.client.post(reverse("calendar") + f"?week={d - timedelta(days=d.weekday())}", {f"day-{d}": "free", f"from-{d}": "17:00", f"to-{d}": "09:00"})
         self.assertFalse(Availability.objects.filter(provider=self.provider, day=d).exists())
-        self.client.post(reverse("calendar"), {f"day-{d}": "free", f"from-{d}": "09:00", f"to-{d}": "17:00"})
+        self.client.post(reverse("calendar") + f"?week={d - timedelta(days=d.weekday())}", {f"day-{d}": "free", f"from-{d}": "09:00", f"to-{d}": "17:00"})
         row = Availability.objects.get(provider=self.provider, day=d)
         self.assertEqual((row.from_time.hour, row.to_time.hour), (9, 17))
 
@@ -2289,9 +2289,9 @@ class NewRulesTests(Base):
         d = timezone.localdate() + timedelta(days=1)
         Availability.objects.create(provider=self.provider, day=d, free=True)
         self.client.force_login(self.provider)
-        self.client.post(reverse("calendar"), {f"day-{d}": "off", f"reason-{d}": ""})
+        self.client.post(reverse("calendar") + f"?week={d - timedelta(days=d.weekday())}", {f"day-{d}": "off", f"reason-{d}": ""})
         self.assertTrue(Availability.objects.get(provider=self.provider, day=d).free)
-        self.client.post(reverse("calendar"), {f"day-{d}": "off", f"reason-{d}": "Family event"})
+        self.client.post(reverse("calendar") + f"?week={d - timedelta(days=d.weekday())}", {f"day-{d}": "off", f"reason-{d}": "Family event"})
         row = Availability.objects.get(provider=self.provider, day=d)
         self.assertEqual((row.free, row.reason), (False, "Family event"))
 
