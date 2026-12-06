@@ -12,3 +12,37 @@ class SearchHtmxTests(TestCase):
         r = self.client.get(reverse("search"), headers={"HX-Request": "true", "HX-Target": "results"})
         self.assertNotContains(r, "<h1")
         self.assertContains(r, 'class="results"')
+
+
+class HomeTrustTests(TestCase):
+    def test_home_explains_the_safety_steps_and_offers_post_a_job(self):
+        r = self.client.get(reverse("home"))
+        self.assertContains(r, "keeps every job safe")
+        self.assertContains(r, reverse("bookings:post_new"))
+        self.assertContains(r, reverse("signup"))  # anonymous visitors can create an account from the panel
+
+    def test_stars_show_only_from_three_reviews(self):
+        from datetime import timedelta
+        from decimal import Decimal
+        from django.contrib.auth import get_user_model
+        from django.utils import timezone
+        from accounts.models import ProviderProfile
+        from bookings.models import Booking, Review
+        from catalog.models import Category, Package, Service
+
+        User = get_user_model()
+        pro = User.objects.create_user("pro", password="x", role="provider")
+        ProviderProfile.objects.create(user=pro, approved=True)
+        svc = Service.objects.create(provider=pro, category=Category.objects.create(name="Cleaning", slug="cleaning"), title="Tidy", description="d")
+        pkg = Package.objects.create(service=svc, name="Basic", price=Decimal("300"), duration_minutes=60)
+        client = User.objects.create_user("mia", password="x")
+
+        def review():
+            b = Booking.objects.create(client=client, package=pkg, start=timezone.now() + timedelta(days=len(Review.objects.all()) + 1), address="A")
+            Booking.objects.filter(pk=b.pk).update(status=Booking.Status.COMPLETED)
+            Review.objects.create(booking=b, rating=5)
+
+        review()
+        self.assertNotContains(self.client.get(reverse("home")), "\u2605")
+        review(), review()
+        self.assertContains(self.client.get(reverse("home")), "\u2605")
