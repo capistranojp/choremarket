@@ -8,10 +8,10 @@
 {% if user.is_provider and user.provider_profile.approved and not calendar_ok %}<div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2"><span><strong>Required every week:</strong> set which days you are free this week so clients can book you.</span><a class="btn btn-sm btn-primary" href="{% url 'calendar' %}" title="Open my calendar" aria-label="Open my calendar"><i class="bi bi-calendar3" aria-hidden="true"></i><span class="ms-2">Open calendar</span></a></div>{% endif %}
 {% if blocker %}<div class="alert alert-danger"><strong>New jobs are paused for you.</strong> The code for “{{ blocker.title }}” was never entered, and it is more than 12 hours past the scheduled time. {% if user.is_provider %}Enter the code{% else %}Give the provider your code{% endif %}, or report a problem, to unblock your account.</div>{% endif %}
 {% if stats %}<div class="row g-3 mb-4">
-  <div class="col-6 col-md-3"><div class="card p-3"><p class="text-muted small mb-1">Pending requests</p><p class="h3 mb-0">{{ stats.pending }}</p></div></div>
-  <div class="col-6 col-md-3"><div class="card p-3"><p class="text-muted small mb-1">Earned this week</p><p class="h3 mb-0">₱{{ stats.earned_week|floatformat:2 }}</p></div></div>
-  <div class="col-6 col-md-3"><div class="card p-3"><p class="text-muted small mb-1">Completed jobs</p><p class="h3 mb-0">{{ stats.completed }}</p></div></div>
-  <div class="col-6 col-md-3"><div class="card p-3"><p class="text-muted small mb-1">Rating</p><p class="h3 mb-0">{% if stats.rating %}★ {{ stats.rating|floatformat:1 }}{% else %}New{% endif %}</p></div></div>
+  <div class="col-6 col-lg-3"><div class="card p-3"><p class="text-muted small mb-1">Pending requests</p><p class="h3 mb-0">{{ stats.pending }}</p></div></div>
+  <div class="col-6 col-lg-3"><div class="card p-3"><p class="text-muted small mb-1">Earned this week</p><p class="h3 mb-0">₱{{ stats.earned_week|floatformat:2 }}</p></div></div>
+  <div class="col-6 col-lg-3"><div class="card p-3"><p class="text-muted small mb-1">Completed jobs</p><p class="h3 mb-0">{{ stats.completed }}</p></div></div>
+  <div class="col-6 col-lg-3"><div class="card p-3"><p class="text-muted small mb-1">Rating</p><p class="h3 mb-0">{% if stats.rating %}★ {{ stats.rating|floatformat:1 }}{% else %}New{% endif %}</p></div></div>
 </div>{% endif %}
 <div id="live-list" class="cm-grid" hx-get="{{ request.get_full_path }}" hx-trigger="every 10s" data-poll hx-select="#live-list" hx-swap="outerHTML" hx-disinherit="hx-select hx-swap">{% for b in bookings %}
   <div class="card p-3"><div class="d-flex justify-content-between align-items-start gap-3">

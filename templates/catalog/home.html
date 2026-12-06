@@ -5,9 +5,9 @@
     <div class="col-lg-7">
       <h1 class="display-5 fw-bold">{% trans 'Get everyday chores done by people you can trust' %}</h1>
       <p class="lead text-muted">{% trans 'Book ID-checked local providers for laundry, groceries, cleaning, repairs and more. Pay in pesos, held safely until the job is done.' %}</p>
-      <form action="{% url 'search' %}" class="card p-2"><div class="d-flex gap-2">
+      <form action="{% url 'search' %}" class="card p-2"><div class="d-flex flex-column flex-sm-row gap-2">
         <input class="form-control border-0" name="q" placeholder="{% trans 'What do you need help with?' %}" aria-label="{% trans 'Search services' %}">
-        <button class="btn btn-primary" title="{% trans 'Search' %}" aria-label="{% trans 'Search' %}"><i class="bi bi-search" aria-hidden="true"></i><span class="ms-2">{% trans 'Search' %}</span></button></div></form>
+        <button class="btn btn-primary cm-search-btn"><i class="bi bi-search" aria-hidden="true"></i><span class="ms-2">{% trans 'Search' %}</span></button></div></form>
     </div>
     <div class="col-lg-5"><div class="card p-3">
       {% if user.is_authenticated and user.is_provider %}
@@ -26,8 +26,8 @@
   </div>
 </section>
 <h2 class="h4 mb-3">{% trans 'Browse by category' %}</h2>
-<div class="row g-3 mb-5">{% for c in categories %}
-  <div class="col-6 col-md-2"><a class="card cat-tile d-block fw-semibold" href="{% url 'search' %}?category={{ c.slug }}">{{ c.name }}</a></div>
+<div class="row row-cols-2 row-cols-sm-3 row-cols-lg-4 row-cols-xl-6 g-3 mb-5">{% for c in categories %}
+  <div class="col"><a class="card cat-tile d-block fw-semibold" href="{% url 'search' %}?category={{ c.slug }}">{{ c.name }}</a></div>
 {% empty %}<p class="text-muted">{% if user.is_staff %}{% trans 'No categories yet. Add some in the admin.' %}{% else %}{% trans 'Categories are coming soon.' %}{% endif %}</p>{% endfor %}</div>
 <section class="cm-how mb-5" aria-labelledby="how-h">
   <h2 class="h4 mb-3" id="how-h">{% blocktrans %}How {{ SITE_NAME }} keeps every job safe{% endblocktrans %}</h2>
@@ -39,5 +39,5 @@
   <p class="small mt-2 mb-0"><a href="{% url 'help' %}">{% trans 'Read the full guide' %}</a> · <a href="{% url 'refunds' %}">{% trans 'Refunds and disputes' %}</a></p>
 </section>
 <h2 class="h4 mb-3">{% blocktrans %}Providers on {{ SITE_NAME }}{% endblocktrans %}</h2>
-<div class="row g-3">{% for s in featured %}<div class="col-md-3">{% include "catalog/_card.html" %}</div>{% empty %}<div class="col-12"><p class="text-muted mb-2">{% trans 'No providers are listed yet.' %}{% if user.is_staff %} {% trans 'Approve provider accounts in the admin.' %}{% endif %}</p>{% if not user.is_authenticated %}<a class="btn btn-outline-primary" href="{% url 'signup' %}?role=provider"><i class="bi bi-person-plus" aria-hidden="true"></i><span class="ms-2">{% trans 'Apply as a provider' %}</span></a>{% endif %}</div>{% endfor %}</div>
+<div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3">{% for s in featured %}<div class="col">{% include "catalog/_card.html" %}</div>{% empty %}<div class="col-12"><p class="text-muted mb-2">{% trans 'No providers are listed yet.' %}{% if user.is_staff %} {% trans 'Approve provider accounts in the admin.' %}{% endif %}</p>{% if not user.is_authenticated %}<a class="btn btn-outline-primary" href="{% url 'signup' %}?role=provider"><i class="bi bi-person-plus" aria-hidden="true"></i><span class="ms-2">{% trans 'Apply as a provider' %}</span></a>{% endif %}</div>{% endfor %}</div>
 {% endblock %}
