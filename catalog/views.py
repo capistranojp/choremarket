@@ -3,7 +3,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.db.models import Avg, Count, Min, Prefetch, Q
+from django.db.models import Avg, Count, F, Min, Prefetch, Q
 from django.shortcuts import get_object_or_404, redirect, render
 
 from bookings.models import Review
@@ -28,9 +28,18 @@ def listed_services():
 
 
 def home(request):
+    from bookings.models import Booking
+
+    user, status = request.user, {}
+    if user.is_authenticated and user.is_provider:
+        status["waiting"] = user.jobs.filter(status=Booking.Status.PENDING).count()
+    elif user.is_authenticated:
+        status["active"] = user.bookings.filter(status__in=Booking.BLOCKING).count()
     return render(request, "catalog/home.html", {
         "categories": Category.objects.filter(custom=False),
-        "featured": listed_services().order_by("-rating")[:4],
+        # Most-reviewed first, so one lone 5-star review cannot outrank everyone; unrated services come last.
+        "featured": listed_services().exclude(provider=user.pk if user.is_authenticated else 0).order_by("-reviews", F("rating").desc(nulls_last=True), "-pk")[:4],
+        "status": status,
     })
 
 

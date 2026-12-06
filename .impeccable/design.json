@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T08:36:07.621923Z",
+  "title": "Design System: Extra Hand",
+  "extensions": {
+    "colorMeta": {
+      "trust-blue": {
+        "role": "primary",
+        "displayName": "Trust Blue",
+        "canonical": "#1E40AF",
+        "tonalRamp": [
+          "#1E3A8A",
+          "#1E40AF",
+          "#1D4ED8",
+          "#2563EB",
+          "#3B82F6",
+          "#60A5FA",
+          "#93C5FD",
+          "#DBEAFE"
+        ]
+      },
+      "errand-orange": {
+        "role": "secondary",
+        "displayName": "Errand Orange",
+        "canonical": "#EA580C",
+        "tonalRamp": [
+          "#7C2D12",
+          "#9A3412",
+          "#C2410C",
+          "#EA580C",
+          "#F97316",
+          "#FB923C",
+          "#FDBA74",
+          "#FFEDD5"
+        ]
+      },
+      "morning-sky": {
+        "role": "neutral",
+        "displayName": "Morning Sky",
+        "canonical": "#EFF6FF",
+        "tonalRamp": [
+          "#0B1220",
+          "#111A2E",
+          "#1A2540",
+          "#243352",
+          "#BFDBFE",
+          "#DBEAFE",
+          "#EFF6FF",
+          "#FFFFFF"
+        ]
+      },
+      "slate-note": {
+        "role": "neutral",
+        "displayName": "Slate Note",
+        "canonical": "#475569",
+        "tonalRamp": [
+          "#0F172A",
+          "#1E293B",
+          "#334155",
+          "#475569",
+          "#64748B",
+          "#94A3B8",
+          "#CBD5E1",
+          "#E9EEF6"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles in Poppins 600."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card and section headings, wordmark."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All reading text in Open Sans."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, chips and tab labels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "floating-layer",
+        "value": "0 12px 32px rgba(15, 23, 42, .18)",
+        "purpose": "Only for layers that float over the page, such as the notifications pop-up."
+      }
+    ],
+    "motion": [
+      {
+        "name": "rise",
+        "value": "cm-rise .4s ease-out",
+        "purpose": "Page content and grid cards rise 12px and fade in, staggered by 50ms; disabled under reduced motion."
+      },
+      {
+        "name": "press",
+        "value": "transform .12s ease",
+        "purpose": "Buttons lift 1px on hover and scale to 97% on press."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "md",
+        "value": "768px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Standard action, icon plus label.",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 16 16\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M13.485 1.43a.75.75 0 0 1 .085 1.057l-7 8.5a.75.75 0 0 1-1.1.06l-3-3a.75.75 0 1 1 1.06-1.06l2.43 2.43 6.47-7.85a.75.75 0 0 1 1.055-.137z\"/></svg><span>Confirm</span></button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid #1E40AF;border-radius:8px;background:#1E40AF;color:#fff;font:500 1rem Poppins,sans-serif;transition:transform .12s ease,background-color .15s}.ds-btn-primary:hover{background:#1a3799;transform:translateY(-1px)}.ds-btn-primary:focus-visible{outline:3px solid #3B82F6;outline-offset:2px}.ds-btn-primary:active{transform:scale(.97)}"
+    },
+    {
+      "name": "Accent Button",
+      "kind": "button",
+      "refersTo": "button-accent",
+      "description": "The one main action on a screen.",
+      "html": "<button class=\"ds-btn-accent\">Book now</button>",
+      "css": ".ds-btn-accent{min-height:44px;padding:0 20px;border:1px solid #EA580C;border-radius:8px;background:#EA580C;color:#000;font:500 1rem Poppins,sans-serif;transition:transform .12s ease,background-color .15s}.ds-btn-accent:hover{background:#c2410c;transform:translateY(-1px)}.ds-btn-accent:focus-visible{outline:3px solid #3B82F6;outline-offset:2px}"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Flat white surface with a blue-tinted border.",
+      "html": "<div class=\"ds-card\"><h3>Home cleaning</h3><p>From ₱450 · 4.8 rating</p></div>",
+      "css": ".ds-card{padding:16px;border:1px solid #BFDBFE;border-radius:12px;background:#fff;color:#1E3A8A;font:400 1rem 'Open Sans',sans-serif}.ds-card h3{margin:0 0 4px;font:600 1.15rem Poppins,sans-serif;color:#1E3A8A}.ds-card p{margin:0;color:#475569}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "44px field with a visible edge.",
+      "html": "<input class=\"ds-input\" placeholder=\"Search services\" aria-label=\"Search services\">",
+      "css": ".ds-input{box-sizing:border-box;width:240px;min-height:44px;padding:0 12px;border:1.5px solid #64748B;border-radius:8px;background:#fff;color:#1E3A8A;font:400 1rem 'Open Sans',sans-serif}.ds-input:focus-visible{outline:3px solid #3B82F6;outline-offset:2px}"
+    },
+    {
+      "name": "Status Chip",
+      "kind": "chip",
+      "refersTo": "card",
+      "description": "Pill with a tinted pair; always carries its word.",
+      "html": "<span class=\"ds-chip ds-chip-done\">Completed</span> <span class=\"ds-chip ds-chip-wait\">Pending</span>",
+      "css": ".ds-chip{display:inline-block;padding:4px 12px;border-radius:999px;font:600 .8rem Poppins,sans-serif;white-space:nowrap}.ds-chip-done{background:#DCFCE7;color:#166534}.ds-chip-wait{background:#FEF3C7;color:#92400E}"
+    },
+    {
+      "name": "Sidebar Link",
+      "kind": "nav",
+      "refersTo": "card",
+      "description": "48px row with icon and label; active row is light blue.",
+      "html": "<a class=\"ds-nav ds-nav-on\" href=\"#\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 16 16\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M8 1 .5 7.5V15h5v-4h5v4h5V7.5z\" transform=\"scale(.95)\"/></svg><span>Browse</span></a>",
+      "css": ".ds-nav{display:flex;align-items:center;gap:14px;min-height:48px;padding:8px 12px;border-radius:10px;color:#334155;text-decoration:none;font:600 1rem 'Open Sans',sans-serif}.ds-nav:hover{background:#E9EEF6;color:#1E40AF}.ds-nav-on{background:#DBEAFE;color:#1E40AF}.ds-nav:focus-visible{outline:3px solid #3B82F6;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Trusted Neighbor",
+    "overview": "Extra Hand looks like a dependable person next door, not a gig-economy machine. A soft sky-blue canvas holds white, bordered surfaces; headings are set in a confident rounded sans; the only warm color on a screen is the one orange action that moves the person forward.",
+    "keyCharacteristics": [
+      "Flat and bordered: no card shadows.",
+      "One orange call to action per screen.",
+      "Icons always travel with a text label or an accessible name.",
+      "Calm motion, fully off under reduced motion.",
+      "Poppins for headings and buttons, Open Sans for reading."
+    ],
+    "rules": [
+      {
+        "name": "The One Orange Rule",
+        "body": "Orange appears once per screen, on the single action the person is most likely to take next.",
+        "section": "colors"
+      },
+      {
+        "name": "The Contrast Floor Rule",
+        "body": "Every text and control pair is checked with axe in both themes; a color that fails is changed, not excused.",
+        "section": "colors"
+      },
+      {
+        "name": "The Plain Words Rule",
+        "body": "Button and status labels name the outcome; no jargon, no all-caps shouting.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Surfaces never carry a shadow at rest; only layers that float over the page may.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep one Errand Orange action per screen.",
+      "Do give every icon a visible text label or an accessible name.",
+      "Do use borders and tonal fills for structure; use shadows only on floating layers.",
+      "Do check new colors with axe in both light and dark themes.",
+      "Do keep touch targets at 44px or more."
+    ],
+    "donts": [
+      "Don't put shadows on cards or buttons at rest.",
+      "Don't use gradients, glass blur or decorative illustrations.",
+      "Don't use orange for anything decorative or for more than one control on a screen.",
+      "Don't show simulated features (SMS, payments) as real, or invent ratings, reviews or proof.",
+      "Don't rely on color alone for status."
+    ]
+  }
+}

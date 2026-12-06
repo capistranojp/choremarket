@@ -79,8 +79,7 @@ msgid "Got it"
 msgstr "Sige"
 
 msgid "Get everyday chores done by people you can trust"
-msgstr ""
-"Ipagawa ang mga gawaing bahay at errand sa mga taong mapagkakatiwalaan mo"
+msgstr "Ipagawa ang mga gawaing bahay sa mga taong mapagkakatiwalaan"
 
 msgid ""
 "Book verified local providers for laundry, groceries, cleaning, repairs and "
@@ -242,7 +241,7 @@ msgstr ""
 "para manatili sila rito."
 
 msgid "Jobs near you"
-msgstr "Mga trabahong malapit"
+msgstr "Mga trabahong malapit sa iyo"
 
 msgid "All jobs"
 msgstr "Lahat ng trabaho"
@@ -281,3 +280,79 @@ msgstr[1] "%(n)s provider ang nahanap"
 
 msgid "Dark mode"
 msgstr "Madilim na tema"
+
+msgid ""
+"Book ID-checked local providers for laundry, groceries, cleaning, repairs "
+"and more. Pay in pesos, held safely until the job is done."
+msgstr ""
+"Mag-book ng mga lokal na provider na na-verify ang ID para sa labada, "
+"grocery, linis, ayos at iba pa. Magbayad sa piso; ligtas na hawak ang bayad "
+"hanggang matapos ang trabaho."
+
+msgid ""
+"Clients post jobs here. The first nearby provider who accepts gets the job."
+msgstr ""
+"Dito nagpo-post ng trabaho ang mga client. Ang unang malapit na provider na "
+"tumanggap ang makakakuha nito."
+
+msgid "Need something else?"
+msgstr "May iba ka bang kailangan?"
+
+msgid ""
+"Describe the job and your budget. The first nearby provider who accepts gets"
+" it."
+msgstr ""
+"Ilarawan ang trabaho at ang budget mo. Ang unang malapit na provider na "
+"tumanggap ang makakakuha nito."
+
+msgid "Post a job"
+msgstr "Mag-post ng trabaho"
+
+msgid "Create account"
+msgstr "Gumawa ng account"
+
+msgid "How %(SITE_NAME)s keeps every job safe"
+msgstr "Paano pinapanatiling ligtas ng %(SITE_NAME)s ang bawat trabaho"
+
+msgid "Providers are ID-checked"
+msgstr "Na-verify ang ID ng mga provider"
+
+msgid "An admin checks each provider's ID before they can take any job."
+msgstr ""
+"Sinusuri ng admin ang ID ng bawat provider bago sila makatanggap ng trabaho."
+
+msgid "Your payment is held"
+msgstr "Hawak ang bayad mo"
+
+msgid ""
+"When a provider accepts, your money is held in your wallet. It is not paid "
+"out yet."
+msgstr ""
+"Kapag tumanggap ang provider, hawak ang pera mo sa wallet. Hindi pa ito "
+"naibabayad."
+
+msgid "A 6-digit code releases it"
+msgstr "6-digit na code ang magpapalabas nito"
+
+msgid ""
+"When the work is done, give the provider your code and the payment is "
+"released."
+msgstr ""
+"Kapag tapos na ang trabaho, ibigay sa provider ang code mo at ilalabas ang "
+"bayad."
+
+msgid "Refunds and disputes"
+msgstr "Refund at mga hindi pagkakaunawaan"
+
+msgid "Providers on %(SITE_NAME)s"
+msgstr "Mga provider sa %(SITE_NAME)s"
+
+msgid "%(n)s booking request is waiting for your answer."
+msgid_plural "%(n)s booking requests are waiting for your answer."
+msgstr[0] "%(n)s booking request ang naghihintay ng sagot mo."
+msgstr[1] "%(n)s booking request ang naghihintay ng sagot mo."
+
+msgid "You have %(n)s active booking. View it"
+msgid_plural "You have %(n)s active bookings. View them"
+msgstr[0] "May %(n)s aktibong booking ka. Tingnan"
+msgstr[1] "May %(n)s aktibong booking ka. Tingnan"

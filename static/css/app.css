@@ -9,7 +9,7 @@
   --bs-secondary: #3B82F6;
   --bs-body-bg: #EFF6FF; --bs-body-color: #1E3A8A;
   --bs-body-font-family: "Open Sans", system-ui, sans-serif;
-  --bs-border-color: #BFDBFE; --bs-link-color: #1E40AF;
+  --bs-border-color: #BFDBFE; --bs-link-color: #1E40AF; --bs-link-color-rgb: 30, 64, 175; --bs-link-hover-color: #1E3A8A;
   --cm-accent: #EA580C; --cm-muted: #E9EEF6; --cm-muted-fg: #475569; --cm-input-border: #64748B;
 }
 h1, h2, h3, h4, h5, .btn { font-family: "Poppins", sans-serif; }
@@ -293,3 +293,11 @@ main:focus { outline: none; }
 [data-bs-theme="dark"] .btn-check:checked + .btn-outline-secondary { background: #475569; border-color: #475569; color: #fff; }
 [data-bs-theme="dark"] .text-success { color: #86EFAC !important; }
 [data-bs-theme="dark"] .text-warning { color: #FCD34D !important; }
+
+/* Home: how a job stays safe. Three steps; they sit in a row only when the section itself is wide enough (the sidebar eats space at tablet widths). */
+.cm-how { container-type: inline-size; }
+.cm-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.cm-steps li { display: flex; gap: 12px; align-items: flex-start; }
+.cm-step-ic { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--cm-muted); color: #1E40AF; font-size: 1.15rem; }
+@container (min-width: 640px) { .cm-steps { grid-template-columns: repeat(3, 1fr); gap: 24px; } }
+[data-bs-theme="dark"] .cm-step-ic { color: #93C5FD; }
