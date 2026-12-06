@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% trans 'Help' %} · {{ SITE_NAME }}{% endblock %}
+{% block content %}<article class="col-lg-8 mx-auto card p-4">
+<h1 class="h2">{% trans 'Help' %}</h1>
+<p class="text-muted">{% blocktrans %}How {{ SITE_NAME }} works, in plain words.{% endblocktrans %}{% if DEMO_MODE %} {% trans 'In this demo the payments and text messages are simulated, so no real money moves.' %}{% endif %}</p>
+<h2 class="h5 mt-3">If you need a chore done</h2>
+<ol>
+<li>Search for a service, or <a href="{% url 'bookings:post_new' %}">post a job</a> with your own description and budget.</li>
+<li>Pick a time and send the request. Top up your wallet first if it is short.</li>
+<li>When a provider accepts, the price is <strong>held</strong> from your wallet and you get a <strong class="text-nowrap">6-digit code</strong>. Nobody is paid yet.</li>
+<li>When the work is done, give the provider the code. That releases the payment.</li>
+<li>Leave a review. Only the two people on a finished job can review each other.</li>
+</ol>
+<h2 class="h5 mt-3">If you want to do chores for pay</h2>
+<ol>
+<li><a href="{% url 'signup' %}?role=provider">Sign up as a provider</a>, add your phone number and upload a photo of your ID. Only our team sees it, and it is deleted after we decide.</li>
+<li>Once an admin has checked your ID, you can add services and accept bookings or nearby job posts. The first nearby provider who accepts a job post gets it.</li>
+<li>Add the before and after photos, then type the client's code to finish. You get the price minus the {{ PLATFORM_FEE_PERCENT }}% platform fee.</li>
+<li>Ask for a payout from the Payments page. Our team reviews each request.</li>
+</ol>
+<h2 class="h5 mt-3">Staying safe</h2>
+<ul>
+<li>Every provider's ID is checked by our team before they can take a job.</li>
+<li>Keep chat and payment inside the app. Please do not share phone numbers or links to take a job elsewhere.</li>
+<li>On an active job, the <strong>I need help</strong> button reaches our team. In an emergency, call your local emergency number first.</li>
+<li>A job that is not finished 12 hours after it ends blocks both people from new bookings until it is closed, so close it promptly.</li>
+</ul>
+<h2 class="h5 mt-3">When something goes wrong</h2>
+<p>Use <strong>Report a problem</strong> on the booking. Our team reads the chat and photos, then refunds the client, pays the provider or splits the amount. Read the <a href="{% url 'refunds' %}">refund policy</a> for when money comes back.</p>
+<h2 class="h5 mt-3">Contact</h2>
+<p class="mb-0">{% if SUPPORT_EMAIL %}<a href="mailto:{{ SUPPORT_EMAIL }}">{{ SUPPORT_EMAIL }}</a> · {% endif %}<a href="{% url 'about' %}">{% trans 'About' %}</a> · <a href="{% url 'terms' %}">{% trans 'Terms of use' %}</a></p>
+</article>{% endblock %}

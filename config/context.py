@@ -26,5 +26,6 @@ def _tabs(user, unread_chat, view):
         tabs += [("bookings:mine", "calendar-check", "My bookings", ("bookings:receipt",), True), ("chat:inbox", "chat-dots", "Messages", ("chat:thread", "chat:direct"), True), ("payments:wallet", "wallet2", "Payments", (), False)]
         if user.is_staff:
             tabs.append(("admin_dashboard", "shield-check", "Admin", ("users", "audit_log"), False))
+    tabs.append(("help", "question-circle", "Help", (), False))
     short = {"Browse services": "Browse", "Jobs near you": "Jobs", "My bookings": "Bookings"}
     return [{"url": reverse(n), "icon": i, "label": _(label), "on": view == n or view in more, "badge": unread_chat if n == "chat:inbox" else 0, "key": "chat" if n == "chat:inbox" else "", "bottom": bottom, "short": _(short.get(label, label))} for n, i, label, more, bottom in tabs]
