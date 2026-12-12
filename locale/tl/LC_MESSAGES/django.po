@@ -384,3 +384,9 @@ msgstr ""
 
 msgid "How %(SITE_NAME)s works, in plain words."
 msgstr "Paano gumagana ang %(SITE_NAME)s, sa simpleng salita."
+
+msgid "Language"
+msgstr "Wika"
+
+msgid "Cookies"
+msgstr "Cookies"
