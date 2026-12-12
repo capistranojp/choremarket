@@ -46,3 +46,26 @@ class HomeTrustTests(TestCase):
         self.assertNotContains(self.client.get(reverse("home")), "\u2605")
         review(), review()
         self.assertContains(self.client.get(reverse("home")), "\u2605")
+
+
+class HelpAndEmptyStateTests(TestCase):
+    def test_help_page_is_public_and_linked_everywhere(self):
+        r = self.client.get(reverse("home"))
+        self.assertContains(r, reverse("help"), count=3)  # sidebar, footer, "Read the full guide"
+        h = self.client.get(reverse("help"))
+        self.assertContains(h, "6-digit code")
+        self.assertContains(h, "I need help")
+
+    def test_empty_home_speaks_to_the_public_not_the_admin(self):
+        r = self.client.get(reverse("home"))
+        self.assertContains(r, "Categories are coming soon.")
+        self.assertNotContains(r, "in the admin")
+        self.assertContains(r, "?role=provider")
+
+    def test_staff_still_get_the_admin_hint(self):
+        from django.contrib.auth import get_user_model
+        self.client.force_login(get_user_model().objects.create_user("boss", password="x", is_staff=True))
+        self.assertContains(self.client.get(reverse("home")), "Add some in the admin.")
+
+    def test_provider_link_preselects_the_role(self):
+        self.assertContains(self.client.get(reverse("signup") + "?role=provider"), 'value="provider" selected')

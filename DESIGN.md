@@ -145,6 +145,8 @@ Night Canvas (#0B1220) page, Night Surface (#111A2E) cards and bars, Night Rule 
 ### Named Rules
 **The Plain Words Rule.** Button and status labels name the outcome ("Release payment", not "Submit"); no jargon, no all-caps shouting.
 
+**One Noun Per Thing.** A person who does chores is a *provider*; what they offer is a *service*; a client's request without a named service is a *job post*. Do not mix "listing" or "service provider" into screens (legal pages excepted).
+
 ## Layout
 
 Phone first. On phones: sticky top bar, content (max 1180px wide, 16px gutters), and a fixed bottom bar with up to five tabs; "More" slides the sidebar in over a dimmed backdrop. From 768px up: a persistent left sidebar (icons plus names) beside the top bar and page. Spacing runs on a 4px base (4, 8, 12, 16, 24). The bottom bar and cookie notice reserve safe-area space; content leaves 88px at the bottom on phones.

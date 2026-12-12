@@ -90,7 +90,7 @@ def signup(request):
             messages.error(request, TOO_MANY)
             return render(request, "accounts/signup.html", {"form": SignupForm()})
         throttle.record(key, throttle.HOUR)
-    form = SignupForm(request.POST or None)
+    form = SignupForm(request.POST or None, initial={"role": request.GET.get("role")})
     if form.is_valid():
         user = form.save()
         login(request, user)

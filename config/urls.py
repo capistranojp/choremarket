@@ -13,6 +13,7 @@ urlpatterns = [
     path("privacy/", TemplateView.as_view(template_name="legal/privacy.html"), name="privacy"),
     path("refunds/", TemplateView.as_view(template_name="legal/refunds.html"), name="refunds"),
     path("cookies/", TemplateView.as_view(template_name="legal/cookies.html"), name="cookies"),
+    path("help/", TemplateView.as_view(template_name="help.html"), name="help"),
     path("about/", TemplateView.as_view(template_name="legal/about.html"), name="about"),
     path("cron/expire/", cron.expire),
     path("healthz", cron.healthz),

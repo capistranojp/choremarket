@@ -10,7 +10,7 @@
     <dt class="col-5 text-muted fw-normal">Date of job</dt><dd class="col-7">{{ b.start|date:"D, j M Y · g:i A" }}</dd>
     <dt class="col-5 text-muted fw-normal">Service</dt><dd class="col-7">{{ b.title }}{% if b.package %} · {{ b.package.name }}{% endif %}</dd>
     <dt class="col-5 text-muted fw-normal">Client</dt><dd class="col-7">{{ b.client.get_full_name|default:b.client.username }}</dd>
-    <dt class="col-5 text-muted fw-normal">Service provider</dt><dd class="col-7">{{ b.provider.get_full_name|default:b.provider.username }}</dd>
+    <dt class="col-5 text-muted fw-normal">Provider</dt><dd class="col-7">{{ b.provider.get_full_name|default:b.provider.username }}</dd>
   </dl>
   <table class="table table-sm mb-3"><tbody>
     <tr><td>Price held from the client</td><td class="text-end">₱{{ b.price|floatformat:2 }}</td></tr>

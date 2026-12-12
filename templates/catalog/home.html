@@ -28,7 +28,7 @@
 <h2 class="h4 mb-3">{% trans 'Browse by category' %}</h2>
 <div class="row g-3 mb-5">{% for c in categories %}
   <div class="col-6 col-md-2"><a class="card cat-tile d-block fw-semibold" href="{% url 'search' %}?category={{ c.slug }}">{{ c.name }}</a></div>
-{% empty %}<p class="text-muted">{% trans 'No categories yet. Add some in the admin.' %}</p>{% endfor %}</div>
+{% empty %}<p class="text-muted">{% if user.is_staff %}{% trans 'No categories yet. Add some in the admin.' %}{% else %}{% trans 'Categories are coming soon.' %}{% endif %}</p>{% endfor %}</div>
 <section class="cm-how mb-5" aria-labelledby="how-h">
   <h2 class="h4 mb-3" id="how-h">{% blocktrans %}How {{ SITE_NAME }} keeps every job safe{% endblocktrans %}</h2>
   <div class="card p-3"><ol class="cm-steps">
@@ -36,8 +36,8 @@
     <li><span class="cm-step-ic"><i class="bi bi-wallet2" aria-hidden="true"></i></span><div><strong>{% trans 'Your payment is held' %}</strong><span class="d-block text-muted">{% trans 'When a provider accepts, your money is held in your wallet. It is not paid out yet.' %}</span></div></li>
     <li><span class="cm-step-ic"><i class="bi bi-key" aria-hidden="true"></i></span><div><strong>{% trans 'A 6-digit code releases it' %}</strong><span class="d-block text-muted">{% trans 'When the work is done, give the provider your code and the payment is released.' %}</span></div></li>
   </ol></div>
-  <p class="small mt-2 mb-0"><a href="{% url 'refunds' %}">{% trans 'Refunds and disputes' %}</a></p>
+  <p class="small mt-2 mb-0"><a href="{% url 'help' %}">{% trans 'Read the full guide' %}</a> · <a href="{% url 'refunds' %}">{% trans 'Refunds and disputes' %}</a></p>
 </section>
 <h2 class="h4 mb-3">{% blocktrans %}Providers on {{ SITE_NAME }}{% endblocktrans %}</h2>
-<div class="row g-3">{% for s in featured %}<div class="col-md-3">{% include "catalog/_card.html" %}</div>{% empty %}<p class="text-muted">{% trans 'No approved providers yet.' %}</p>{% endfor %}</div>
+<div class="row g-3">{% for s in featured %}<div class="col-md-3">{% include "catalog/_card.html" %}</div>{% empty %}<div class="col-12"><p class="text-muted mb-2">{% trans 'No providers are listed yet.' %}{% if user.is_staff %} {% trans 'Approve provider accounts in the admin.' %}{% endif %}</p>{% if not user.is_authenticated %}<a class="btn btn-outline-primary" href="{% url 'signup' %}?role=provider"><i class="bi bi-person-plus" aria-hidden="true"></i><span class="ms-2">{% trans 'Apply as a provider' %}</span></a>{% endif %}</div>{% endfor %}</div>
 {% endblock %}

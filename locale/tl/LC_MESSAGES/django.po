@@ -356,3 +356,31 @@ msgid "You have %(n)s active booking. View it"
 msgid_plural "You have %(n)s active bookings. View them"
 msgstr[0] "May %(n)s aktibong booking ka. Tingnan"
 msgstr[1] "May %(n)s aktibong booking ka. Tingnan"
+
+msgid "Help"
+msgstr "Tulong"
+
+msgid "Categories are coming soon."
+msgstr "Paparating na ang mga kategorya."
+
+msgid "No providers are listed yet."
+msgstr "Wala pang nakalistang provider."
+
+msgid "Approve provider accounts in the admin."
+msgstr "Aprubahan ang mga provider account sa admin."
+
+msgid "Apply as a provider"
+msgstr "Mag-apply bilang provider"
+
+msgid "Read the full guide"
+msgstr "Basahin ang buong gabay"
+
+msgid ""
+"In this demo the payments and text messages are simulated, so no real money "
+"moves."
+msgstr ""
+"Sa demo na ito, simulation lang ang bayad at mga text, kaya walang totoong "
+"perang gumagalaw."
+
+msgid "How %(SITE_NAME)s works, in plain words."
+msgstr "Paano gumagana ang %(SITE_NAME)s, sa simpleng salita."
